@@ -1,0 +1,173 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+class Pendaftaran extends Model
+{
+    protected $fillable = [
+        'kode_antrean',
+        'token_pendaftaran',
+        'no_rm',
+        'nama_lengkap',
+        'tempat_lahir',
+        'tanggal_lahir',
+        'jenis_kelamin',
+        'alamat',
+        'kelurahan',
+        'kecamatan',
+        'kabupaten_kota',
+        'pekerjaan',
+        'no_hp',
+        'jenis_layanan',
+        'keperluan',
+        'tanggal_pemeriksaan',
+        'foto',
+        'status',
+        'status_bayar',
+        'bukti_bayar',
+    ];
+
+    protected $casts = [
+        'tanggal_lahir'       => 'date',
+        'tanggal_pemeriksaan' => 'date',
+        'status_bayar'        => 'boolean',
+    ];
+
+    // ─── Relasi ─────────────────────────────────────────────────────
+
+    public function suketSehat(): HasOne
+    {
+        return $this->hasOne(SuketSehat::class, 'pendaftaran_id');
+    }
+
+    public function suketRohani(): HasOne
+    {
+        return $this->hasOne(SuketRohani::class, 'pendaftaran_id');
+    }
+
+    public function suketNarkoba(): HasOne
+    {
+        return $this->hasOne(SuketNarkoba::class, 'pendaftaran_id');
+    }
+
+    public function bigFiveAnswers()
+    {
+        return $this->hasMany(BigFiveAnswer::class, 'pendaftaran_id');
+    }
+
+    public function bigFiveResult(): HasOne
+    {
+        return $this->hasOne(BigFiveResult::class, 'pendaftaran_id');
+    }
+
+    // ─── Helper ─────────────────────────────────────────────────────
+
+    public function getLabelLayananAttribute(): string
+    {
+        return match ($this->jenis_layanan) {
+            'sehat_jasmani' => 'Surat Keterangan Berbadan Sehat',
+            'sehat_rohani'  => 'Surat Keterangan Kesehatan Jiwa',
+            'bebas_napza'   => 'Surat Keterangan Bebas NAPZA',
+            default         => $this->jenis_layanan,
+        };
+    }
+
+    public function getLabelStatusAttribute(): string
+    {
+        return match ($this->status) {
+            'draft'     => 'Draft / Belum Diisi',
+            'menunggu'  => 'Menunggu Pemeriksaan',
+            'diperiksa' => 'Sedang Diperiksa',
+            'selesai'   => 'Selesai',
+            default     => $this->status,
+        };
+    }
+
+    public function getJenisKelaminLabelAttribute(): string
+    {
+        return $this->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan';
+    }
+
+    public function hasilSuket(): ?\Illuminate\Database\Eloquent\Model
+    {
+        return match ($this->jenis_layanan) {
+            'sehat_jasmani' => $this->suketSehat()->first(),
+            'sehat_rohani'  => $this->suketRohani()->first(),
+            'bebas_napza'   => $this->suketNarkoba()->first(),
+            default         => null,
+        };
+    }
+
+    public function ensureHasilSuket(): \Illuminate\Database\Eloquent\Model
+    {
+        return match ($this->jenis_layanan) {
+            'sehat_jasmani' => $this->suketSehat()->firstOrCreate([], [
+                'no_rm' => $this->no_rm,
+            ]),
+            'sehat_rohani' => $this->suketRohani()->firstOrCreate([], [
+                'no_rm' => $this->no_rm,
+            ]),
+            'bebas_napza' => $this->suketNarkoba()->firstOrCreate([], [
+                'no_rm' => $this->no_rm,
+                'parameter' => '3',
+            ]),
+            default => throw new \InvalidArgumentException('Jenis layanan tidak valid.'),
+        };
+    }
+
+    /**
+     * Generate No. RM otomatis.
+     * Format: RM-YYYYMMDD-XXXXX (contoh: RM-20260616-00001)
+     */
+    public static function generateNoRm(): string
+    {
+        $today  = now()->format('Ymd');
+        $prefix = "RM-{$today}-";
+
+        $last = static::where('no_rm', 'like', $prefix . '%')
+            ->orderByDesc('no_rm')
+            ->value('no_rm');
+
+        if ($last) {
+            $lastNumber = (int) substr($last, -5);
+            $newNumber  = $lastNumber + 1;
+        } else {
+            $newNumber = 1;
+        }
+
+        return $prefix . str_pad((string) $newNumber, 5, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Generate Kode Antrean (Sesi Kiosk).
+     * Format: JAS/ROH/NAP-YYMMDD-XXX
+     */
+    public static function generateKodeAntrean(string $layanan): string
+    {
+        $prefixMap = [
+            'sehat_jasmani' => 'JAS',
+            'sehat_rohani'  => 'ROH',
+            'bebas_napza'   => 'NAP',
+        ];
+
+        $prefix = $prefixMap[$layanan] ?? 'REG';
+        $today  = now()->format('ymd');
+        $base   = "{$prefix}-{$today}-";
+
+        $last = static::where('kode_antrean', 'like', $base . '%')
+            ->orderByDesc('kode_antrean')
+            ->value('kode_antrean');
+
+        if ($last) {
+            $lastNumber = (int) substr($last, -3);
+            $newNumber  = $lastNumber + 1;
+        } else {
+            $newNumber = 1;
+        }
+
+        return $base . str_pad((string) $newNumber, 3, '0', STR_PAD_LEFT);
+    }
+}

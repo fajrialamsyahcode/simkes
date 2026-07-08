@@ -1,0 +1,461 @@
+/* ===================================================================
+   SIMKES — Design System CSS
+   Tailwind CSS v4 dengan @theme directive
+   Warna berdasarkan design.md (logo UPT RSUD Andi Makkasau)
+   =================================================================== */
+
+/* Google Fonts — Inter */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* Tailwind CSS v4 */
+@import "tailwindcss";
+
+/* ─── Design Tokens via @theme ─────────────────────────────────── */
+@theme {
+    /* Warna Utama */
+    --color-primary: #F47920;
+    --color-primary-dark: #D4620F;
+    --color-primary-light: #FFF3E8;
+
+    /* Warna Aksen */
+    --color-danger: #E8303A;
+    --color-danger-light: #FFEAEA;
+
+    --color-success: #2EA84F;
+    --color-success-light: #E8F7EC;
+
+    --color-warning: #F5C800;
+    --color-warning-light: #FFFAE0;
+
+    --color-info: #1E6DB7;
+    --color-info-light: #E6F0FA;
+
+    /* Netral */
+    --color-text-primary: #1A1A1A;
+    --color-text-secondary: #5C5C5C;
+    --color-border: #E0E0E0;
+    --color-bg: #F5F5F5;
+    --color-white: #FFFFFF;
+
+    /* Border Radius */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-pill: 20px;
+
+    /* Transisi */
+    --transition: 0.2s ease;
+
+    /* Font */
+    --font-sans: 'Inter', sans-serif;
+}
+
+/* ─── Base Styles ──────────────────────────────────────────────── */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: #1A1A1A;
+    line-height: 1.6;
+    background-color: #F5F5F5;
+}
+
+/* ─── Navbar ───────────────────────────────────────────────────── */
+.navbar-simkes {
+    background-color: #F47920;
+    color: #FFFFFF;
+    border-bottom: 2px solid #D4620F;
+}
+
+/* ─── Buttons ──────────────────────────────────────────────────── */
+.btn-primary {
+    background-color: #F47920;
+    color: #FFFFFF;
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+}
+
+.btn-primary:hover {
+    background-color: #D4620F;
+    color: #FFFFFF;
+}
+
+.btn-secondary {
+    background-color: #FFFFFF;
+    color: #F47920;
+    border: 1.5px solid #F47920;
+    border-radius: var(--radius-md);
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+}
+
+.btn-secondary:hover {
+    background-color: #FFF3E8;
+}
+
+.btn-danger {
+    background-color: #E8303A;
+    color: #FFFFFF;
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+}
+
+.btn-danger:hover {
+    background-color: #C0232C;
+}
+
+.btn-sm {
+    padding: 6px 14px;
+    font-size: 13px;
+}
+
+/* ─── Card ─────────────────────────────────────────────────────── */
+.card {
+    background-color: #FFFFFF;
+    border: 0.5px solid #E0E0E0;
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* ─── Status Badges ────────────────────────────────────────────── */
+.badge-negatif,
+.badge-sehat,
+.badge-success {
+    background-color: #E8F7EC;
+    color: #1B6B38;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-block;
+}
+
+.badge-positif,
+.badge-danger {
+    background-color: #FFEAEA;
+    color: #A01E1E;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-block;
+}
+
+.badge-proses,
+.badge-warning {
+    background-color: #FFFAE0;
+    color: #7A5800;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-block;
+}
+
+.badge-info {
+    background-color: #E6F0FA;
+    color: #0D3F7A;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-block;
+}
+
+.badge-netral {
+    background-color: #F5F5F5;
+    color: #5C5C5C;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-block;
+}
+
+/* ─── Form Inputs ──────────────────────────────────────────────── */
+.form-control {
+    width: 100%;
+    border: 1px solid #E0E0E0;
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    font-size: 14px;
+    color: #1A1A1A;
+    background-color: #FFFFFF;
+    font-family: 'Inter', sans-serif;
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #F47920;
+    box-shadow: 0 0 0 3px rgba(244, 121, 32, 0.15);
+}
+
+.form-control.is-invalid {
+    border-color: #E8303A;
+}
+
+.form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #5C5C5C;
+    margin-bottom: 6px;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-error {
+    color: #E8303A;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+/* ─── Tabel Data ───────────────────────────────────────────────── */
+.table-simkes {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.table-simkes th {
+    background-color: #FFF3E8;
+    color: #7A3500;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 14px;
+    border-bottom: 2px solid #F47920;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.table-simkes td {
+    padding: 10px 14px;
+    color: #1A1A1A;
+    border-bottom: 0.5px solid #E0E0E0;
+    vertical-align: middle;
+}
+
+.table-simkes tr:hover td {
+    background-color: #FFF3E8;
+}
+
+/* ─── Sidebar Admin ────────────────────────────────────────────── */
+.sidebar {
+    background-color: #1A1A1A;
+    color: #FFFFFF;
+    width: 240px;
+    min-height: 100vh;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-header {
+    padding: 20px 16px;
+    border-bottom: 1px solid #333;
+}
+
+.sidebar-nav {
+    padding: 12px 8px;
+    flex: 1;
+}
+
+.sidebar .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #B0B0B0;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all var(--transition);
+    margin-bottom: 2px;
+}
+
+.sidebar .menu-item:hover,
+.sidebar .menu-item.active {
+    background-color: #F47920;
+    color: #FFFFFF;
+}
+
+.sidebar .menu-section {
+    font-size: 10px;
+    font-weight: 600;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 12px 12px 4px;
+}
+
+/* ─── Alert / Notifikasi ───────────────────────────────────────── */
+.alert {
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.alert-success {
+    background-color: #E8F7EC;
+    color: #1B6B38;
+    border: 1px solid #2EA84F;
+}
+
+.alert-danger {
+    background-color: #FFEAEA;
+    color: #A01E1E;
+    border: 1px solid #E8303A;
+}
+
+.alert-warning {
+    background-color: #FFFAE0;
+    color: #7A5800;
+    border: 1px solid #F5C800;
+}
+
+.alert-info {
+    background-color: #E6F0FA;
+    color: #0D3F7A;
+    border: 1px solid #1E6DB7;
+}
+
+/* ─── Tipografi ────────────────────────────────────────────────── */
+h1 {
+    font-size: 24px;
+    font-weight: 600;
+    color: #1A1A1A;
+}
+
+h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1A1A1A;
+}
+
+h3 {
+    font-size: 16px;
+    font-weight: 500;
+    color: #1A1A1A;
+}
+
+.text-muted {
+    color: #5C5C5C;
+}
+
+.text-small {
+    font-size: 12px;
+}
+
+.text-xs {
+    font-size: 11px;
+}
+
+/* ─── Page Header ──────────────────────────────────────────────── */
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+.page-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1A1A1A;
+}
+
+.page-subtitle {
+    font-size: 13px;
+    color: #5C5C5C;
+    margin-top: 2px;
+}
+
+/* ─── Stat Cards (Dashboard) ───────────────────────────────────── */
+.stat-card {
+    background-color: #FFFFFF;
+    border: 0.5px solid #E0E0E0;
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.stat-icon-primary {
+    background-color: #FFF3E8;
+    color: #F47920;
+}
+
+.stat-icon-success {
+    background-color: #E8F7EC;
+    color: #2EA84F;
+}
+
+.stat-icon-info {
+    background-color: #E6F0FA;
+    color: #1E6DB7;
+}
+
+.stat-icon-warning {
+    background-color: #FFFAE0;
+    color: #F5C800;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1A1A1A;
+}
+
+.stat-label {
+    font-size: 13px;
+    color: #5C5C5C;
+}
