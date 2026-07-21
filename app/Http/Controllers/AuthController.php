@@ -66,15 +66,20 @@ class AuthController extends Controller
             ->with('success', 'Anda telah berhasil keluar dari sistem.');
     }
 
-    /**
-     * Tentukan redirect tujuan berdasarkan role user.
-     */
     private function redirectByRole(): RedirectResponse
     {
         $user = Auth::user();
 
-        if ($user->isStaff()) {
+        if ($user->isAdmin() || $user->isPetugas()) {
             return redirect()->intended(route('admin.dashboard'));
+        }
+
+        if ($user->isRuangan()) {
+            return redirect()->intended(route('ruangan.dashboard'));
+        }
+
+        if ($user->isPeserta()) {
+            return redirect()->intended(route('peserta.dashboard'));
         }
 
         return redirect()->intended(route('home'));

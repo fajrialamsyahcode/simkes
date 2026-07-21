@@ -15,14 +15,17 @@ class PendaftaranController extends Controller
         // Fitur Pencarian & Filter (Bisa dikembangkan nanti, sementara search by No RM/Nama)
         if ($request->has('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('no_rm', 'like', "%{$search}%")
-                  ->orWhere('nama_lengkap', 'like', "%{$search}%")
-                  ->orWhere('kode_antrean', 'like', "%{$search}%");
+                    ->orWhere('nama_lengkap', 'like', "%{$search}%")
+                    ->orWhere('kode_antrean', 'like', "%{$search}%");
             });
         }
 
-        if ($request->has('layanan') && $request->layanan != '') {
+        // Jika user adalah admin ruangan, hanya tampilkan pendaftaran sesuai layanannya
+        if (auth()->user()->isRuangan() && auth()->user()->layanan_ruangan) {
+            $query->where('jenis_layanan', auth()->user()->layanan_ruangan);
+        } else if ($request->has('layanan') && $request->layanan != '') {
             $query->where('jenis_layanan', $request->layanan);
         }
 

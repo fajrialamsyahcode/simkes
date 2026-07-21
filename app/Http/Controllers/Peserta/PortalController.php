@@ -4,82 +4,72 @@ namespace App\Http\Controllers\Peserta;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pendaftaran;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PortalController extends Controller
 {
-    public function loginForm()
+    public function registerForm()
     {
-        return view('peserta.portal.login');
+        return view('peserta.portal.register');
     }
 
-    public function authenticate(Request $request)
+    public function register(Request $request)
     {
         $request->validate([
-            'no_rm' => 'required|string',
-            'kode_antrean' => 'required|string',
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8|confirmed',
         ]);
 
-        $pendaftaran = Pendaftaran::where('no_rm', $request->no_rm)
-            ->where('kode_antrean', $request->kode_antrean)
-            ->first();
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'role' => 'peserta',
+            'is_active' => true,
+        ]);
 
-        if (!$pendaftaran) {
-            return back()->with('error', 'Kombinasi No. RM dan Kode Antrean tidak ditemukan.');
-        }
+        Auth::login($user);
 
-        // Simpan sesi login peserta
-        session(['peserta_id' => $pendaftaran->id]);
-
-        return redirect()->route('peserta.dashboard');
+        return redirect()->route('peserta.dashboard')->with('success', 'Akun berhasil dibuat! Silakan mulai pendaftaran layanan Anda.');
     }
 
     public function dashboard()
     {
-        $pesertaId = session('peserta_id');
-        if (!$pesertaId) {
-            return redirect()->route('peserta.login');
-        }
+        $pendaftarans = auth()->user()->pendaftarans()->latest()->get();
 
-        $pendaftaran = Pendaftaran::findOrFail($pesertaId);
-
-        // Ambil data suket jika sudah ada (untuk semua status >= diperiksa)
-        $suket = $pendaftaran->hasilSuket();
-
-        return view('peserta.portal.dashboard', compact('pendaftaran', 'suket'));
+        return view('peserta.portal.dashboard', compact('pendaftarans'));
     }
 
     public function uploadBukti(Request $request)
     {
-        $pesertaId = session('peserta_id');
-        if (!$pesertaId) {
-            return redirect()->route('peserta.login');
-        }
-
         $request->validate([
+            'pendaftaran_id' => 'required|exists:pendaftarans,id',
             'bukti_bayar' => 'required|image|mimes:jpeg,png,jpg|max:2048'
         ]);
 
-        $pendaftaran = Pendaftaran::findOrFail($pesertaId);
+        $pendaftaran = auth()->user()->pendaftarans()->findOrFail($request->pendaftaran_id);
 
         if ($request->hasFile('bukti_bayar')) {
             $path = $request->file('bukti_bayar')->store('bukti_bayar', 'public');
             $pendaftaran->update(['bukti_bayar' => $path]);
         }
 
-        return redirect()->route('peserta.dashboard')->with('success', 'Bukti pembayaran berhasil diupload. Silakan tunggu verifikasi admin.');
+        return back()->with('success', 'Bukti pembayaran berhasil diupload. Silakan tunggu verifikasi admin.');
     }
 
-    public function downloadHasil()
+    public function downloadHasil(Request $request)
     {
-        $pesertaId = session('peserta_id');
-        if (!$pesertaId) {
-            return redirect()->route('peserta.login');
-        }
+        $request->validate([
+            'pendaftaran_id' => 'required|exists:pendaftarans,id',
+        ]);
 
-        $pendaftaran = Pendaftaran::findOrFail($pesertaId);
+        $pendaftaran = auth()->user()->pendaftarans()->findOrFail($request->pendaftaran_id);
         abort_unless($pendaftaran->status === 'selesai', 404, 'Dokumen hasil belum tersedia.');
 
         $suket = $pendaftaran->hasilSuket();
@@ -90,12 +80,6 @@ class PortalController extends Controller
             $suket->file_surat,
             $this->downloadName($pendaftaran, $suket->file_surat)
         );
-    }
-
-    public function logout()
-    {
-        session()->forget('peserta_id');
-        return redirect()->route('peserta.login');
     }
 
     private function downloadName(Pendaftaran $pendaftaran, string $path): string

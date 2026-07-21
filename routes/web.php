@@ -28,10 +28,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// ─── Pendaftaran Kiosk (Pasien Scan QR) ────────────────────────────────────
-Route::get('/form/{token}', [PendaftaranController::class, 'form'])->name('pendaftaran.form');
-Route::post('/form/{token}', [PendaftaranController::class, 'simpan'])->name('pendaftaran.simpan');
-Route::get('/sukses/{kode_antrean}', [PendaftaranController::class, 'sukses'])->name('pendaftaran.sukses');
+// ─── Pendaftaran Kiosk (Dihapus, diganti login peserta) ───────────────────
 
 // ─── Verifikasi Surat (Publik, tanpa login) ───────────────────────────────
 // Route verifikasi akan dibuat di Tahap 4
@@ -61,20 +58,31 @@ Route::get('/verifikasi/surat/{token}', function ($token) {
     ]);
 })->name('surat.verifikasi');
 
-// ─── Portal Peserta ────────────────────────────────────────────────────────
-Route::get('/portal', [\App\Http\Controllers\Peserta\PortalController::class, 'loginForm'])->name('peserta.login');
-Route::post('/portal', [\App\Http\Controllers\Peserta\PortalController::class, 'authenticate'])->name('peserta.authenticate');
+// ─── Portal Peserta (Tanpa Login) ──────────────────────────────────────────
+Route::middleware('guest')->group(function () {
+    Route::get('/register', [\App\Http\Controllers\Peserta\PortalController::class, 'registerForm'])->name('peserta.register');
+    Route::post('/register', [\App\Http\Controllers\Peserta\PortalController::class, 'register'])->name('peserta.register.post');
+});
 
-Route::get('/dashboard', [\App\Http\Controllers\Peserta\PortalController::class, 'dashboard'])->name('peserta.dashboard');
-Route::post('/dashboard/upload-bukti', [\App\Http\Controllers\Peserta\PortalController::class, 'uploadBukti'])->name('peserta.upload-bukti');
-Route::get('/dashboard/download-hasil', [\App\Http\Controllers\Peserta\PortalController::class, 'downloadHasil'])->name('peserta.download-hasil');
+// ─── Dashboard Peserta (Dengan Login) ──────────────────────────────────────
+Route::middleware(['auth', 'peserta'])->prefix('peserta')->name('peserta.')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\Peserta\PortalController::class, 'dashboard'])->name('dashboard');
+    Route::post('/upload-bukti', [\App\Http\Controllers\Peserta\PortalController::class, 'uploadBukti'])->name('upload-bukti');
+    Route::get('/download-hasil', [\App\Http\Controllers\Peserta\PortalController::class, 'downloadHasil'])->name('download-hasil');
 
-// Rute Psikotes
-Route::get('/psikotes', [App\Http\Controllers\Peserta\PsikotesController::class, 'index'])->name('peserta.psikotes.form');
-Route::post('/psikotes', [App\Http\Controllers\Peserta\PsikotesController::class, 'store'])->name('peserta.psikotes.store');
-Route::get('/psikotes/hasil', [App\Http\Controllers\Peserta\PsikotesController::class, 'hasil'])->name('peserta.psikotes.hasil');
+    // Alur Pendaftaran Baru (Pilih Layanan -> Biodata -> Jadwal -> Konfirmasi)
+    Route::get('/pendaftaran', [\App\Http\Controllers\Peserta\PendaftaranController::class, 'pilihLayanan'])->name('daftar.layanan');
+    Route::get('/pendaftaran/biodata', [\App\Http\Controllers\Peserta\PendaftaranController::class, 'formBiodata'])->name('daftar.biodata');
+    Route::post('/pendaftaran/biodata', [\App\Http\Controllers\Peserta\PendaftaranController::class, 'simpanBiodata'])->name('daftar.biodata.post');
+    Route::get('/pendaftaran/jadwal', [\App\Http\Controllers\Peserta\PendaftaranController::class, 'pilihJadwal'])->name('daftar.jadwal');
+    Route::post('/pendaftaran/jadwal', [\App\Http\Controllers\Peserta\PendaftaranController::class, 'simpanJadwal'])->name('daftar.jadwal.post');
+    Route::get('/pendaftaran/pembayaran/{pendaftaran}', [\App\Http\Controllers\Peserta\PendaftaranController::class, 'pembayaran'])->name('daftar.pembayaran');
 
-Route::post('/portal/logout', [\App\Http\Controllers\Peserta\PortalController::class, 'logout'])->name('peserta.logout');
+    // Rute Psikotes
+    Route::get('/psikotes', [\App\Http\Controllers\Peserta\PsikotesController::class, 'index'])->name('psikotes.form');
+    Route::post('/psikotes', [\App\Http\Controllers\Peserta\PsikotesController::class, 'store'])->name('psikotes.store');
+    Route::get('/psikotes/hasil', [\App\Http\Controllers\Peserta\PsikotesController::class, 'hasil'])->name('psikotes.hasil');
+});
 
 // ─── Routing Admin & Petugas ───────────────────────────────────────
 Route::middleware(['auth', 'petugas'])->prefix('admin')->name('admin.')->group(function () {
@@ -100,6 +108,12 @@ Route::middleware(['auth', 'petugas'])->prefix('admin')->name('admin.')->group(f
 
     // Kesehatan Rohani
     Route::get('/rohani', [HasilRohaniController::class, 'index'])->name('rohani.index');
+
+    // Manajemen Jadwal (Ruangan Kesehatan & Lab Narkoba)
+    Route::get('/jadwal', [\App\Http\Controllers\Ruangan\JadwalController::class, 'index'])->name('jadwal.index');
+    Route::post('/jadwal', [\App\Http\Controllers\Ruangan\JadwalController::class, 'store'])->name('jadwal.store');
+    Route::post('/jadwal/{jadwal}/toggle', [\App\Http\Controllers\Ruangan\JadwalController::class, 'toggleStatus'])->name('jadwal.toggle');
+    Route::delete('/jadwal/{jadwal}', [\App\Http\Controllers\Ruangan\JadwalController::class, 'destroy'])->name('jadwal.destroy');
     Route::get('/rohani/{pendaftaran}/input', [HasilRohaniController::class, 'create'])->name('rohani.create');
     Route::post('/rohani/{pendaftaran}', [HasilRohaniController::class, 'store'])->name('rohani.store');
 

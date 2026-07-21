@@ -25,6 +25,9 @@ class User extends Authenticatable
         'no_rm',
     ];
 
+    // Role yang tersedia:
+    // admin, petugas, r_jiwa, r_kesehatan, lab_narkoba, peserta
+
     /**
      * Sembunyikan dari serialisasi.
      */
@@ -62,11 +65,59 @@ class User extends Authenticatable
         return $this->role === 'peserta';
     }
 
+    public function isRJiwa(): bool
+    {
+        return $this->role === 'r_jiwa';
+    }
+
+    public function isRKesehatan(): bool
+    {
+        return $this->role === 'r_kesehatan';
+    }
+
+    public function isLabNarkoba(): bool
+    {
+        return $this->role === 'lab_narkoba';
+    }
+
     /**
-     * Admin atau petugas (keduanya punya akses panel).
+     * Apakah user adalah salah satu staf ruangan (bukan admin/petugas umum).
+     */
+    public function isRuangan(): bool
+    {
+        return in_array($this->role, ['r_jiwa', 'r_kesehatan', 'lab_narkoba']);
+    }
+
+    /**
+     * Semua role yang bisa akses panel (bukan peserta).
      */
     public function isStaff(): bool
     {
-        return in_array($this->role, ['admin', 'petugas']);
+        return in_array($this->role, ['admin', 'petugas', 'r_jiwa', 'r_kesehatan', 'lab_narkoba']);
+    }
+
+    /**
+     * Jenis layanan yang menjadi tanggung jawab ruangan ini.
+     */
+    public function getLayananRuanganAttribute(): ?string
+    {
+        return match ($this->role) {
+            'r_kesehatan' => 'sehat_jasmani',
+            'lab_narkoba' => 'bebas_napza',
+            'r_jiwa'      => 'sehat_rohani',
+            default       => null,
+        };
+    }
+
+    // ─── Relasi ────────────────────────────────────────────────────
+
+    public function pendaftarans()
+    {
+        return $this->hasMany(\App\Models\Pendaftaran::class, 'user_id');
+    }
+
+    public function jadwals()
+    {
+        return $this->hasMany(\App\Models\Jadwal::class, 'created_by');
     }
 }

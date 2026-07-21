@@ -126,7 +126,8 @@
 
                 {{-- Header --}}
                 <div style="text-align: center; margin-bottom: 2rem;">
-                    <a href="{{ route('home') }}" style="font-size: 14px; font-weight: 600; color: #F47920; text-decoration: none; margin-bottom: 10px; display: inline-block;">
+                    <a href="{{ route('home') }}"
+                        style="font-size: 14px; font-weight: 600; color: #F47920; text-decoration: none; margin-bottom: 10px; display: inline-block;">
                         Kembali ke Halaman Awal
                     </a>
                     <h2 style="font-size: 22px; font-weight: 700; color: #1A1A1A; margin: 0 0 6px;">
@@ -223,8 +224,13 @@
                     </button>
                 </form>
 
-                {{-- Tombol pendaftaran dihapus karena alur pendaftaran via QR Code RS (Hybrid) --}}
-
+                <div style="margin-top: 1.5rem; text-align: center; font-size: 14px;">
+                    Belum punya akun?
+                    <a href="{{ route('peserta.register') }}"
+                        style="color: #F47920; font-weight: 600; text-decoration: none;">
+                        Daftar sebagai Peserta
+                    </a>
+                </div>
                 {{-- Footer --}}
                 <p style="text-align: center; font-size: 11px; color: #999; margin-top: 2rem; line-height: 1.6;">
                     © {{ date('Y') }} SIMKES — UPT RSUD Andi Makkasau<br>

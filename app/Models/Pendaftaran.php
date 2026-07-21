@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Pendaftaran extends Model
 {
     protected $fillable = [
+        'user_id',
+        'jadwal_id',
         'kode_antrean',
         'token_pendaftaran',
         'no_rm',
@@ -37,6 +40,16 @@ class Pendaftaran extends Model
     ];
 
     // ─── Relasi ─────────────────────────────────────────────────────
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\User::class, 'user_id');
+    }
+
+    public function jadwal(): BelongsTo
+    {
+        return $this->belongsTo(Jadwal::class, 'jadwal_id');
+    }
 
     public function suketSehat(): HasOne
     {
