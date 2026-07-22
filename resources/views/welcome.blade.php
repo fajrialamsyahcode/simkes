@@ -7,6 +7,8 @@
     <meta name="description"
         content="SIMKES — Sistem Informasi Tes Kesehatan, Narkoba, dan Psikotest Kepribadian UPT RSUD Andi Makkasau Kota Parepare. Daftar online sekarang.">
     <title>SIMKES — Sistem Informasi Tes Kesehatan | RSUD Andi Makkasau Parepare</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('Lambang_Kota_Parepare.jpeg') }}">
+    <link rel="shortcut icon" type="image/jpeg" href="{{ asset('Lambang_Kota_Parepare.jpeg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         .hero {

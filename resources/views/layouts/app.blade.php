@@ -8,6 +8,9 @@
         content="{{ $metaDescription ?? 'Sistem Informasi Tes Kesehatan, Narkoba dan Psikotest Kepribadian - UPT RSUD Andi Makkasau Kota Parepare' }}">
     <title>{{ isset($title) ? $title . ' — ' : '' }}SIMKES | RSUD Andi Makkasau</title>
 
+    <link rel="icon" type="image/jpeg" href="{{ asset('Lambang_Kota_Parepare.jpeg') }}">
+    <link rel="shortcut icon" type="image/jpeg" href="{{ asset('Lambang_Kota_Parepare.jpeg') }}">
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 

@@ -7,6 +7,9 @@
     <meta name="description" content="Login — Sistem Informasi Tes Kesehatan, Narkoba dan Psikotest RSUD Andi Makkasau">
     <title>Masuk — SIMKES | RSUD Andi Makkasau</title>
 
+    <link rel="icon" type="image/jpeg" href="{{ asset('Lambang_Kota_Parepare.jpeg') }}">
+    <link rel="shortcut icon" type="image/jpeg" href="{{ asset('Lambang_Kota_Parepare.jpeg') }}">
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
