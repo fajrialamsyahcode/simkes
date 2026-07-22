@@ -124,12 +124,9 @@ class PortalController extends Controller
             }
 
             if (!$suket->file_surat || !Storage::disk('local')->exists($suket->file_surat)) {
-                $bigFive = $pendaftaran->bigFiveResult;
-                $tanggal_cetak = date('d F Y');
-                $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.suket-rohani', compact('pendaftaran', 'suket', 'bigFive', 'tanggal_cetak'));
-                $filename = 'suket_rohani_' . $pendaftaran->id . '_' . time() . '.pdf';
-                Storage::disk('local')->put($filename, $pdf->output());
-                $suket->update(['file_surat' => $filename]);
+                $pdfService = app(\App\Services\SuketPdfService::class);
+                $pdfService->generatePdf($pendaftaran);
+                $suket->refresh();
             }
         }
 

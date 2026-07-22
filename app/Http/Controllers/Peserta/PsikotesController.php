@@ -156,13 +156,8 @@ class PsikotesController extends Controller
 
                 // Generate PDF dan simpan ke Storage
                 try {
-                    $pdf = Pdf::loadView('pdf.suket-rohani', compact('pendaftaran', 'suket'));
-                    
-                    // Supaya tidak menumpuk, gunakan nama file yang unik
-                    $filename = 'suket_rohani_' . $pendaftaran->id . '_' . time() . '.pdf';
-                    Storage::disk('local')->put($filename, $pdf->output());
-
-                    $suket->update(['file_surat' => $filename]);
+                    $pdfService = app(\App\Services\SuketPdfService::class);
+                    $pdfService->generatePdf($pendaftaran);
                 } catch (\Throwable $th) {
                     // Jika gagal generate PDF (misal krn permission), abaikan dulu agar tes bisa selesai
                     // Nanti Admin bisa generate ulang

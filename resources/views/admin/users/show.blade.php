@@ -22,6 +22,12 @@
 
             <div
                 style="display: flex; justify-content: space-between; border-bottom: 1px solid #E5E7EB; padding-bottom: 10px;">
+                <span style="color: #6B7280;">NIP</span>
+                <strong style="text-align: right; font-family: monospace;">{{ $user->nip ?? '-' }}</strong>
+            </div>
+
+            <div
+                style="display: flex; justify-content: space-between; border-bottom: 1px solid #E5E7EB; padding-bottom: 10px;">
                 <span style="color: #6B7280;">Alamat Email</span>
                 <strong style="text-align: right;">{{ $user->email }}</strong>
             </div>

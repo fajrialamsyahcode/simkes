@@ -248,46 +248,94 @@
             <div class="form-section">
                 <div class="form-section-title">📍 Alamat Sesuai KTP</div>
 
+                {{-- Provinsi (terkunci Sulawesi Selatan) --}}
                 <div class="form-group">
-                    <label class="form-label" for="alamat">Alamat Lengkap <span
+                    <label class="form-label">Provinsi</label>
+                    <input type="text" class="form-control" value="SULAWESI SELATAN" readonly
+                        style="background:#F5F5F5; color:#555; cursor:not-allowed;">
+                    <input type="hidden" name="provinsi" value="SULAWESI SELATAN">
+                </div>
+
+                {{-- Kabupaten/Kota --}}
+                <div class="form-group">
+                    <label class="form-label" for="kabupaten_kota">Kabupaten/Kota <span
                             style="color:#E8303A;">*</span></label>
-                    <textarea id="alamat" name="alamat" rows="2"
-                        class="form-control {{ $errors->has('alamat') ? 'is-invalid' : '' }}" placeholder="Jalan, nomor, RT/RW" required>{{ old('alamat', $lastPendaftaran->alamat ?? '') }}</textarea>
-                    @error('alamat')
+                    <select id="kabupaten_kota" name="kabupaten_kota"
+                        class="form-control {{ $errors->has('kabupaten_kota') ? 'is-invalid' : '' }}" required>
+                        <option value="">— Pilih Kabupaten/Kota —</option>
+                        @if (old('kabupaten_kota', $lastPendaftaran->kabupaten_kota ?? ''))
+                            <option value="{{ old('kabupaten_kota', $lastPendaftaran->kabupaten_kota ?? '') }}"
+                                selected>
+                                {{ old('kabupaten_kota', $lastPendaftaran->kabupaten_kota ?? '') }}
+                            </option>
+                        @endif
+                    </select>
+                    @error('kabupaten_kota')
                         <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
 
+                {{-- Kecamatan --}}
                 <div class="form-row">
-                    <div class="form-group">
-                        <label class="form-label" for="kelurahan">Kelurahan <span
-                                style="color:#E8303A;">*</span></label>
-                        <input type="text" id="kelurahan" name="kelurahan"
-                            class="form-control {{ $errors->has('kelurahan') ? 'is-invalid' : '' }}"
-                            value="{{ old('kelurahan', $lastPendaftaran->kelurahan ?? '') }}" required>
-                        @error('kelurahan')
-                            <p class="form-error">{{ $message }}</p>
-                        @enderror
-                    </div>
                     <div class="form-group">
                         <label class="form-label" for="kecamatan">Kecamatan <span
                                 style="color:#E8303A;">*</span></label>
-                        <input type="text" id="kecamatan" name="kecamatan"
-                            class="form-control {{ $errors->has('kecamatan') ? 'is-invalid' : '' }}"
-                            value="{{ old('kecamatan', $lastPendaftaran->kecamatan ?? '') }}" required>
+                        <select id="kecamatan" name="kecamatan"
+                            class="form-control {{ $errors->has('kecamatan') ? 'is-invalid' : '' }}" required
+                            disabled>
+                            <option value="">— Pilih Kecamatan —</option>
+                            @if (old('kecamatan', $lastPendaftaran->kecamatan ?? ''))
+                                <option value="{{ old('kecamatan', $lastPendaftaran->kecamatan ?? '') }}" selected>
+                                    {{ old('kecamatan', $lastPendaftaran->kecamatan ?? '') }}
+                                </option>
+                            @endif
+                        </select>
                         @error('kecamatan')
+                            <p class="form-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    {{-- Kelurahan --}}
+                    <div class="form-group">
+                        <label class="form-label" for="kelurahan">Kelurahan/Desa <span
+                                style="color:#E8303A;">*</span></label>
+                        <select id="kelurahan" name="kelurahan"
+                            class="form-control {{ $errors->has('kelurahan') ? 'is-invalid' : '' }}" required
+                            disabled>
+                            <option value="">— Pilih Kelurahan —</option>
+                            @if (old('kelurahan', $lastPendaftaran->kelurahan ?? ''))
+                                <option value="{{ old('kelurahan', $lastPendaftaran->kelurahan ?? '') }}" selected>
+                                    {{ old('kelurahan', $lastPendaftaran->kelurahan ?? '') }}
+                                </option>
+                            @endif
+                        </select>
+                        @error('kelurahan')
                             <p class="form-error">{{ $message }}</p>
                         @enderror
                     </div>
                 </div>
 
+                {{-- Alamat Detail --}}
                 <div class="form-group">
-                    <label class="form-label" for="kabupaten_kota">Kabupaten/Kota <span
+                    <label class="form-label" for="nama_jalan">Nama Jalan / Perumahan <span
                             style="color:#E8303A;">*</span></label>
-                    <input type="text" id="kabupaten_kota" name="kabupaten_kota"
-                        class="form-control {{ $errors->has('kabupaten_kota') ? 'is-invalid' : '' }}"
-                        value="{{ old('kabupaten_kota', $lastPendaftaran->kabupaten_kota ?? 'Parepare') }}" required>
-                    @error('kabupaten_kota')
+                    <input type="text" id="nama_jalan" name="nama_jalan"
+                        class="form-control {{ $errors->has('nama_jalan') ? 'is-invalid' : '' }}"
+                        value="{{ old('nama_jalan', $lastPendaftaran->nama_jalan ?? '') }}"
+                        placeholder="Contoh: Jl. Bau Massepe, Perumahan Bukit Indah" required>
+                    @error('nama_jalan')
+                        <p class="form-error">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="alamat">Nomor Rumah / Unit <span
+                            style="color:#E8303A;">*</span></label>
+                    <input type="text" id="alamat" name="alamat"
+                        class="form-control {{ $errors->has('alamat') ? 'is-invalid' : '' }}"
+                        value="{{ old('alamat', $lastPendaftaran->alamat ?? '') }}"
+                        placeholder="Contoh: No. 12, Blok A3, RT 02/RW 04" required>
+                    @error('alamat')
                         <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
@@ -311,9 +359,14 @@
                 <div class="form-group">
                     <label class="form-label" for="tanggal_pemeriksaan">Tanggal Pemeriksaan <span
                             style="color:#E8303A">*</span></label>
-                    <input type="date" id="tanggal_pemeriksaan" name="tanggal_pemeriksaan"
-                        class="form-control {{ $errors->has('tanggal_pemeriksaan') ? 'is-invalid' : '' }}"
-                        value="{{ old('tanggal_pemeriksaan', date('Y-m-d')) }}" min="{{ date('Y-m-d') }}" required>
+                    {{-- Tanggal pemeriksaan otomatis = hari ini, tidak bisa diubah pengguna --}}
+                    <input type="text" id="tanggal_pemeriksaan_display" class="form-control"
+                        value="{{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}" readonly
+                        style="background: #F5F5F5; color: #555; cursor: not-allowed;">
+                    <input type="hidden" name="tanggal_pemeriksaan" value="{{ now()->format('Y-m-d') }}">
+                    <p style="font-size: 11px; color: #999; margin-top: 4px;">
+                        📅 Tanggal pemeriksaan ditetapkan otomatis sesuai hari pendaftaran.
+                    </p>
                     @error('tanggal_pemeriksaan')
                         <p class="form-error">{{ $message }}</p>
                     @enderror
@@ -461,6 +514,130 @@
             Mengirim...
         `;
         });
+
+        // ── Dropdown Wilayah (API emsifa) ─────────────────────────────────
+        const SULSEL_ID = '73';
+        const API_BASE = 'https://www.emsifa.com/api-wilayah-indonesia/api';
+
+        const selKab = document.getElementById('kabupaten_kota');
+        const selKec = document.getElementById('kecamatan');
+        const selKel = document.getElementById('kelurahan');
+
+        // Nilai lama (dari old() atau $lastPendaftaran) untuk pre-fill
+        const savedKab = selKab.value;
+        const savedKec = selKec.value;
+        const savedKel = selKel.value;
+
+        function setLoading(sel, label) {
+            sel.innerHTML = `<option>Memuat ${label}...</option>`;
+            sel.disabled = true;
+        }
+
+        function resetSelect(sel, label) {
+            sel.innerHTML = `<option value="">— Pilih ${label} —</option>`;
+            sel.disabled = true;
+        }
+
+        // Load kabupaten/kota saat halaman siap
+        async function loadKabupaten() {
+            setLoading(selKab, 'Kabupaten/Kota');
+            try {
+                const res = await fetch(`${API_BASE}/regencies/${SULSEL_ID}.json`);
+                const data = await res.json();
+                selKab.innerHTML = '<option value="">— Pilih Kabupaten/Kota —</option>';
+                data.forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = item.name;
+                    opt.textContent = item.name;
+                    opt.dataset.id = item.id;
+                    if (item.name === savedKab) opt.selected = true;
+                    selKab.appendChild(opt);
+                });
+                selKab.disabled = false;
+
+                // Jika ada nilai lama, load kecamatan langsung
+                if (savedKab) {
+                    const selected = [...selKab.options].find(o => o.value === savedKab);
+                    if (selected && selected.dataset.id) {
+                        await loadKecamatan(selected.dataset.id, true);
+                    }
+                }
+            } catch (e) {
+                selKab.innerHTML = '<option value="">Gagal memuat data</option>';
+            }
+        }
+
+        // Load kecamatan berdasarkan kabupaten
+        async function loadKecamatan(kabId, isPreFill = false) {
+            setLoading(selKec, 'Kecamatan');
+            resetSelect(selKel, 'Kelurahan');
+            try {
+                const res = await fetch(`${API_BASE}/districts/${kabId}.json`);
+                const data = await res.json();
+                selKec.innerHTML = '<option value="">— Pilih Kecamatan —</option>';
+                data.forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = item.name;
+                    opt.textContent = item.name;
+                    opt.dataset.id = item.id;
+                    if (isPreFill && item.name === savedKec) opt.selected = true;
+                    selKec.appendChild(opt);
+                });
+                selKec.disabled = false;
+
+                // Jika pre-fill dan ada kecamatan tersimpan, load kelurahan
+                if (isPreFill && savedKec) {
+                    const selected = [...selKec.options].find(o => o.value === savedKec);
+                    if (selected && selected.dataset.id) {
+                        await loadKelurahan(selected.dataset.id, true);
+                    }
+                }
+            } catch (e) {
+                selKec.innerHTML = '<option value="">Gagal memuat data</option>';
+            }
+        }
+
+        // Load kelurahan berdasarkan kecamatan
+        async function loadKelurahan(kecId, isPreFill = false) {
+            setLoading(selKel, 'Kelurahan');
+            try {
+                const res = await fetch(`${API_BASE}/villages/${kecId}.json`);
+                const data = await res.json();
+                selKel.innerHTML = '<option value="">— Pilih Kelurahan —</option>';
+                data.forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = item.name;
+                    opt.textContent = item.name;
+                    if (isPreFill && item.name === savedKel) opt.selected = true;
+                    selKel.appendChild(opt);
+                });
+                selKel.disabled = false;
+            } catch (e) {
+                selKel.innerHTML = '<option value="">Gagal memuat data</option>';
+            }
+        }
+
+        // Event: pilih kabupaten → load kecamatan
+        selKab.addEventListener('change', function() {
+            const selectedOpt = this.options[this.selectedIndex];
+            resetSelect(selKec, 'Kecamatan');
+            resetSelect(selKel, 'Kelurahan');
+            if (selectedOpt.dataset.id) {
+                loadKecamatan(selectedOpt.dataset.id);
+            }
+        });
+
+        // Event: pilih kecamatan → load kelurahan
+        selKec.addEventListener('change', function() {
+            const selectedOpt = this.options[this.selectedIndex];
+            resetSelect(selKel, 'Kelurahan');
+            if (selectedOpt.dataset.id) {
+                loadKelurahan(selectedOpt.dataset.id);
+            }
+        });
+
+        // Mulai load kabupaten saat halaman ready
+        loadKabupaten();
     </script>
 
     <style>

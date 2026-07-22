@@ -26,7 +26,9 @@
             <div class="form-group" style="margin-bottom: 15px;">
                 <label class="form-label" for="nip">NIP (Nomor Induk Pegawai)</label>
                 <input type="text" name="nip" id="nip"
-                    class="form-control @error('nip') is-invalid @enderror" value="{{ old('nip', $user->nip) }}" placeholder="Kosongkan jika tidak ada">
+                    class="form-control @error('nip') is-invalid @enderror" value="{{ old('nip', $user->nip) }}"
+                    placeholder="Kosongkan jika tidak ada" inputmode="numeric" pattern="[0-9 ]*"
+                    oninput="this.value = this.value.replace(/[^0-9 ]/g, '')">
                 @error('nip')
                     <div style="color: #DC2626; font-size: 12px; margin-top: 4px;">{{ $message }}</div>
                 @enderror
@@ -113,23 +115,29 @@
                     <div style="color: #DC2626; font-size: 12px; margin-top: 6px;">{{ $message }}</div>
                 @enderror
                 <div style="font-size: 11px; color: #6B7280; margin-top: 8px;">
-                    💡 Penugasan ini menentukan pilihan dokter yang tampil saat peserta memilih jadwal atau mengisi hasil tes.
+                    💡 Penugasan ini menentukan pilihan dokter yang tampil saat peserta memilih jadwal atau mengisi
+                    hasil tes.
                 </div>
 
                 <div style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed #BAE6FD;">
-                    <label class="form-label" for="signature_image" style="font-weight: 600; color: #374151; font-size: 13px;">
+                    <label class="form-label" for="signature_image"
+                        style="font-weight: 600; color: #374151; font-size: 13px;">
                         Upload TTD / QR Code Dokter (Opsional)
                     </label>
-                    
-                    @if($user->signature_image)
+
+                    @if ($user->signature_image)
                         <div style="margin-bottom: 10px;">
-                            <img src="{{ asset('storage/' . $user->signature_image) }}" alt="TTD Saat Ini" style="max-height: 80px; border: 1px solid #E5E7EB; border-radius: 4px; padding: 4px; background: white;">
-                            <div style="font-size: 11px; color: #059669; margin-top: 4px;">✓ TTD / QR Code sudah terunggah</div>
+                            <img src="{{ asset('storage/' . $user->signature_image) }}" alt="TTD Saat Ini"
+                                style="max-height: 80px; border: 1px solid #E5E7EB; border-radius: 4px; padding: 4px; background: white;">
+                            <div style="font-size: 11px; color: #059669; margin-top: 4px;">✓ TTD / QR Code sudah
+                                terunggah</div>
                         </div>
                     @endif
-                    
-                    <input type="file" name="signature_image" id="signature_image" class="form-control" accept="image/*" style="font-size: 13px; padding: 6px;">
-                    <div style="font-size: 11px; color: #6B7280; margin-top: 4px;">Biarkan kosong jika tidak ingin mengubah. Format: JPG, PNG. Maks 2MB.</div>
+
+                    <input type="file" name="signature_image" id="signature_image" class="form-control"
+                        accept="image/*" style="font-size: 13px; padding: 6px;">
+                    <div style="font-size: 11px; color: #6B7280; margin-top: 4px;">Biarkan kosong jika tidak ingin
+                        mengubah. Format: JPG, PNG. Maks 2MB.</div>
                     @error('signature_image')
                         <div style="color: #DC2626; font-size: 12px; margin-top: 4px;">{{ $message }}</div>
                     @enderror

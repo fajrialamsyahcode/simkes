@@ -163,7 +163,7 @@
                         <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
                         <path d="M9 15l2 2l4 -4" />
                     </svg>
-                    Semua Pendaftarang
+                    Semua Pendaftaran
                 </a>
                 <a href="{{ route('admin.narkoba.index') }}"
                     class="menu-item {{ request()->routeIs('admin.narkoba.*') ? 'active' : '' }}">

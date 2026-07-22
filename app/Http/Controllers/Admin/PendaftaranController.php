@@ -66,14 +66,46 @@ class PendaftaranController extends Controller
             'status'           => 'selesai',
         ]);
 
+        // Otomatis update keterangan jadwal terkait
+        if ($pendaftaran->jadwal_id) {
+            $jadwal = $pendaftaran->jadwal;
+            if ($jadwal) {
+                $jumlahTidakHadir = $jadwal->pendaftarans()
+                    ->where('status_kehadiran', 'tidak_hadir')
+                    ->count();
+
+                $jadwal->update([
+                    'keterangan' => "Ada {$jumlahTidakHadir} peserta tidak hadir pada jadwal ini.",
+                ]);
+            }
+        }
+
         return back()->with('success', 'Peserta ditandai tidak hadir. Slot antrean hangus.');
     }
 
     public function tandaiHadir(Pendaftaran $pendaftaran)
     {
+        $wasAbsent = $pendaftaran->status_kehadiran === 'tidak_hadir';
+
         $pendaftaran->update([
             'status_kehadiran' => 'hadir',
         ]);
+
+        // Update keterangan jadwal jika sebelumnya tidak hadir
+        if ($wasAbsent && $pendaftaran->jadwal_id) {
+            $jadwal = $pendaftaran->jadwal;
+            if ($jadwal) {
+                $jumlahTidakHadir = $jadwal->pendaftarans()
+                    ->where('status_kehadiran', 'tidak_hadir')
+                    ->count();
+
+                $jadwal->update([
+                    'keterangan' => $jumlahTidakHadir > 0
+                        ? "Ada {$jumlahTidakHadir} peserta tidak hadir pada jadwal ini."
+                        : null,
+                ]);
+            }
+        }
 
         return back()->with('success', 'Peserta ditandai hadir.');
     }

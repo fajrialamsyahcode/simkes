@@ -31,6 +31,7 @@
                 <tr>
                     <th style="width: 50px;">No</th>
                     <th>Nama Lengkap</th>
+                    <th>NIP</th>
                     <th>Email</th>
                     <th>Role</th>
                     <th>Jabatan</th>
@@ -43,6 +44,8 @@
                     <tr>
                         <td class="text-center">{{ $users->firstItem() + $index }}</td>
                         <td style="font-weight: 600;">{{ $user->name }}</td>
+                        <td style="color: #6B7280; font-size: 13px; font-family: monospace;">{{ $user->nip ?? '-' }}
+                        </td>
                         <td style="color: #6B7280; font-size: 13px;">{{ $user->email }}</td>
                         <td>
                             @if ($user->role === 'admin')
@@ -85,7 +88,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" style="text-align: center; padding: 2rem; color: #6B7280;">
+                        <td colspan="8" style="text-align: center; padding: 2rem; color: #6B7280;">
                             Tidak ada data pengguna yang ditemukan.
                         </td>
                     </tr>

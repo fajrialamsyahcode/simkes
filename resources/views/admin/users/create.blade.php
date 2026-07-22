@@ -25,7 +25,8 @@
                 <label class="form-label" for="nip">NIP (Nomor Induk Pegawai)</label>
                 <input type="text" name="nip" id="nip"
                     class="form-control @error('nip') is-invalid @enderror" value="{{ old('nip') }}"
-                    placeholder="Kosongkan jika tidak ada">
+                    placeholder="Kosongkan jika tidak ada" inputmode="numeric" pattern="[0-9 ]*"
+                    oninput="this.value = this.value.replace(/[^0-9 ]/g, '')">
                 @error('nip')
                     <div style="color: #DC2626; font-size: 12px; margin-top: 4px;">{{ $message }}</div>
                 @enderror

@@ -74,13 +74,8 @@ class SuketPdfService
         $urlVerifikasi = route('surat.verifikasi', $suket->token_verifikasi);
         $qrCode = base64_encode(QrCode::format('svg')->size(100)->generate($urlVerifikasi));
 
-        // Cari nama dokter
-        $namaDokter = null;
-        if ($pendaftaran->jenis_layanan === 'sehat_rohani') {
-            $namaDokter = $suket->nama_dokter;
-        } else {
-            $namaDokter = $pendaftaran->jadwal->nama_dokter ?? null;
-        }
+        // Cari nama dokter dari jadwal yang dipilih peserta
+        $namaDokter = $pendaftaran->jadwal->nama_dokter ?? null;
 
         $doctor = null;
         if ($namaDokter) {

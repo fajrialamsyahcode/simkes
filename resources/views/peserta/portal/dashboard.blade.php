@@ -66,9 +66,14 @@
                             <span
                                 style="background: #DBEAFE; color: #1D4ED8; padding: 6px 12px; border-radius: 30px; font-size: 12px; font-weight: 700;">Sedang
                                 Diperiksa</span>
+                        @elseif($pendaftaran->status == 'selesai' && $pendaftaran->status_kehadiran === 'tidak_hadir')
+                            <span
+                                style="background: #FEE2E2; color: #991B1B; padding: 6px 12px; border-radius: 30px; font-size: 12px; font-weight: 700;">❌
+                                Tidak Hadir</span>
                         @elseif($pendaftaran->status == 'selesai')
                             <span
-                                style="background: #D1FAE5; color: #047857; padding: 6px 12px; border-radius: 30px; font-size: 12px; font-weight: 700;">Selesai</span>
+                                style="background: #D1FAE5; color: #047857; padding: 6px 12px; border-radius: 30px; font-size: 12px; font-weight: 700;">✅
+                                Selesai</span>
                         @endif
 
                         <div
@@ -131,8 +136,24 @@
                     </div>
                 @endif
 
-                {{-- Jika Selesai --}}
-                @if ($pendaftaran->status == 'selesai')
+                {{-- Jika Tidak Hadir --}}
+                @if ($pendaftaran->status_kehadiran === 'tidak_hadir')
+                    <div
+                        style="background: #FEE2E2; border-top: 1px solid #FECACA; padding: 1.5rem; margin: 0 -2rem -2rem -2rem; border-radius: 0 0 20px 20px; text-align: center;">
+                        <div style="font-size: 32px; margin-bottom: 8px;">😔</div>
+                        <h3 style="font-size: 16px; font-weight: 700; color: #991B1B; margin: 0 0 0.5rem;">Anda Tidak
+                            Hadir</h3>
+                        <p style="font-size: 13px; color: #7F1D1D; margin: 0 0 1rem;">Pendaftaran ini telah ditandai
+                            tidak hadir oleh petugas.<br>Silakan buat pendaftaran baru jika masih membutuhkan layanan.
+                        </p>
+                        <a href="{{ route('peserta.daftar.layanan') }}" class="btn-primary"
+                            style="display: inline-block; text-decoration: none; font-size: 13px; padding: 8px 16px; background: #991B1B;">
+                            + Daftar Ulang
+                        </a>
+                    </div>
+
+                    {{-- Jika Selesai Normal --}}
+                @elseif ($pendaftaran->status == 'selesai')
                     @php
                         $suket = $pendaftaran->hasilSuket();
                         $dokumenTersedia = $suket && filled($suket->file_surat);

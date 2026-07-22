@@ -160,14 +160,7 @@
                     @enderror
                 </div>
 
-                <div class="form-group" style="margin-bottom: 2rem;">
-                    <label class="form-label" for="catatan">Catatan Tambahan (Opsional)</label>
-                    <textarea id="catatan" name="catatan" class="form-control @error('catatan') is-invalid @enderror" rows="2"
-                        placeholder="Tambahkan catatan jika diperlukan...">{{ old('catatan', $suket->catatan ?? '') }}</textarea>
-                    @error('catatan')
-                        <span class="form-error">{{ $message }}</span>
-                    @enderror
-                </div>
+
 
                 <div style="display: flex; justify-content: flex-end;">
                     <button type="submit" class="btn-primary">

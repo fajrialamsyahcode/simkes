@@ -102,26 +102,4 @@
         </div>
     </form>
 
-    <form action="{{ route('admin.dokumen.upload', $pendaftaran->id) }}" method="POST" enctype="multipart/form-data">
-        @csrf
-        <div class="form-group">
-            <label class="form-label" for="file_surat_{{ $pendaftaran->id }}">
-                {{ $hasFile ? 'Ganti File Hasil' : 'Upload File Hasil' }}
-            </label>
-            <input type="file" id="file_surat_{{ $pendaftaran->id }}" name="file_surat"
-                class="form-control @error('file_surat') is-invalid @enderror"
-                accept="application/pdf,image/jpeg,image/jpg,image/png" required>
-            @error('file_surat')
-                <span class="form-error">{{ $message }}</span>
-            @enderror
-        </div>
-
-        <div style="font-size: 12px; color: #5C5C5C; margin-bottom: 1rem;">
-            Format yang diizinkan: PDF, JPG, JPEG, PNG. Maksimal 10 MB.
-        </div>
-
-        <button type="submit" class="btn-primary">
-            {{ $hasFile ? 'Ganti File Hasil' : 'Upload Dokumen Hasil' }}
-        </button>
-    </form>
 </div>

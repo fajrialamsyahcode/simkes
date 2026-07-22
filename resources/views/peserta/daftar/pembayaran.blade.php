@@ -171,7 +171,7 @@
                     @if ($infoBayar->gambar_qris)
                         <div style="text-align: center; margin-bottom: 1.25rem;">
                             <img src="{{ Storage::url($infoBayar->gambar_qris) }}" alt="QRIS Pembayaran"
-                                style="max-width: 200px; border-radius: 10px; border: 1px solid #E5E7EB;">
+                                style="max-width: 200px; display: block; margin: 0 auto; border-radius: 10px; border: 1px solid #E5E7EB;">
                             <div style="font-size: 12px; color: #9CA3AF; margin-top: 6px;">Scan QRIS di atas untuk
                                 membayar</div>
                         </div>
@@ -255,7 +255,7 @@
 
     @if (isset($sisaDetik) && $sisaDetik > 0)
         <script>
-            let seconds = {{ $sisaDetik }};
+            let seconds = {{ intval($sisaDetik) }};
             const el = document.getElementById('countdown');
 
             function updateTimer() {
