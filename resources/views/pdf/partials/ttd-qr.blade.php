@@ -94,7 +94,7 @@
                     dr. Spesialis Kedokteran Jiwa
                 @endif
             </span><br>
-            NIP dokter.
+            NIP.
             {{ isset($nipDokter) && $nipDokter ? $nipDokter : (isset($suket->nip_dokter) ? $suket->nip_dokter : '........................................') }}
         </td>
     </tr>
