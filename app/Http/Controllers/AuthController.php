@@ -75,7 +75,7 @@ class AuthController extends Controller
         }
 
         if ($user->isRuangan()) {
-            return redirect()->intended(route('ruangan.dashboard'));
+            return redirect()->intended(route('admin.dashboard'));
         }
 
         if ($user->isPeserta()) {

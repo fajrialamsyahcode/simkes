@@ -67,7 +67,7 @@
 
     <div class="text-center mb-4">
         <div class="title">SURAT KETERANGAN BERBADAN SEHAT</div>
-        <div class="subtitle">Nomor: .......................................</div>
+        <div class="subtitle">Nomor: {{ $pendaftaran->nomor_surat ?? '................................' }}</div>
     </div>
 
     <p style="text-align: justify; text-indent: 30px;">

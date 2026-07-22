@@ -45,6 +45,7 @@ class HasilRohaniController extends Controller
         }
 
         $request->validate([
+            'nama_dokter' => 'required|string',
             'psikopatologi' => 'required|string',
             'kepribadian' => 'required|string',
             'kecerdasan' => 'required|string',
@@ -56,6 +57,7 @@ class HasilRohaniController extends Controller
         $suket = SuketRohani::firstOrNew(['pendaftaran_id' => $pendaftaran->id]);
         $suket->fill([
             'no_rm' => $pendaftaran->no_rm,
+            'nama_dokter' => $request->nama_dokter,
             'psikopatologi' => $request->psikopatologi,
             'kepribadian' => $request->kepribadian,
             'kecerdasan' => $request->kecerdasan,

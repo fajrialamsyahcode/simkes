@@ -4,6 +4,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    @php
+        $icon = match ($layanan) {
+            'sehat_jasmani' => '🏥',
+            'sehat_rohani' => '🧠',
+            'bebas_napza' => '🔬',
+            default => '📋',
+        };
+        $labelLayanan = match ($layanan) {
+            'sehat_jasmani' => 'Surat Keterangan Berbadan Sehat',
+            'sehat_rohani' => 'Surat Keterangan Kesehatan Jiwa',
+            'bebas_napza' => 'Surat Keterangan Bebas NAPZA',
+            default => 'Pendaftaran',
+        };
+    @endphp
     <title>Formulir Pendaftaran — {{ $labelLayanan }} | SIMKES</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
@@ -68,7 +82,8 @@
             transition: all 0.2s;
         }
 
-        .parameter-card:has(input:checked) {
+        .parameter-card:has(input:checked),
+        .parameter-card.selected {
             border-color: #F47920;
             background: #FFF3E8;
         }
@@ -103,20 +118,7 @@
         {{-- Header --}}
         <div style="margin-bottom: 1.5rem;">
             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
-                @php
-                    $icon = match ($layanan) {
-                        'sehat_jasmani' => '🏥',
-                        'sehat_rohani' => '🧠',
-                        'bebas_napza' => '🔬',
-                        default => '📋',
-                    };
-                    $labelLayanan = match ($layanan) {
-                        'sehat_jasmani' => 'Surat Keterangan Berbadan Sehat',
-                        'sehat_rohani' => 'Surat Keterangan Kesehatan Jiwa',
-                        'bebas_napza' => 'Surat Keterangan Bebas NAPZA',
-                        default => 'Pendaftaran',
-                    };
-                @endphp
+
                 <span style="font-size: 24px;">{{ $icon }}</span>
                 <h1 style="font-size: 20px; font-weight: 700; color: #1A1A1A; margin: 0;">{{ $labelLayanan }}</h1>
             </div>
@@ -147,7 +149,8 @@
             </div>
         @endif
 
-        <form action="{{ route('peserta.daftar.biodata.post') }}" method="POST" enctype="multipart/form-data">
+        <form id="form-pendaftaran" action="{{ route('peserta.daftar.biodata.post') }}" method="POST"
+            enctype="multipart/form-data">
             @csrf
 
             @if (isset($lastPendaftaran) && $lastPendaftaran->foto)
@@ -322,7 +325,8 @@
                         <label class="form-label">Parameter Tes Narkoba <span style="color:#E8303A">*</span></label>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 8px;">
 
-                            <label class="parameter-card">
+                            <label class="parameter-card {{ old('parameter', '3') === '3' ? 'selected' : '' }}"
+                                onclick="document.querySelectorAll('.parameter-card').forEach(c => c.classList.remove('selected')); this.classList.add('selected');">
                                 <input type="radio" name="parameter" value="3"
                                     {{ old('parameter', '3') === '3' ? 'checked' : '' }} required>
                                 <div style="margin-top: 8px;">
@@ -337,7 +341,8 @@
                                 </div>
                             </label>
 
-                            <label class="parameter-card">
+                            <label class="parameter-card {{ old('parameter') === '6' ? 'selected' : '' }}"
+                                onclick="document.querySelectorAll('.parameter-card').forEach(c => c.classList.remove('selected')); this.classList.add('selected');">
                                 <input type="radio" name="parameter" value="6"
                                     {{ old('parameter') === '6' ? 'checked' : '' }}>
                                 <div style="margin-top: 8px;">
@@ -388,7 +393,8 @@
                             </label>
                             <input type="file" id="foto" name="foto"
                                 class="form-control {{ $errors->has('foto') ? 'is-invalid' : '' }}"
-                                accept="image/jpeg,image/jpg,image/png" onchange="previewFoto(this)" required>
+                                accept="image/jpeg,image/jpg,image/png" onchange="previewFoto(this)"
+                                {{ isset($lastPendaftaran) && $lastPendaftaran->foto ? '' : 'required' }}>
                             @error('foto')
                                 <p class="form-error">{{ $message }}</p>
                             @enderror

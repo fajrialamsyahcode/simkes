@@ -16,6 +16,8 @@ class Jadwal extends Model
         'kuota',
         'status',
         'keterangan',
+        'nama_dokter',
+        'harga',
         'created_by',
     ];
 
@@ -24,6 +26,7 @@ class Jadwal extends Model
         'jam_mulai'  => 'datetime:H:i',
         'jam_selesai' => 'datetime:H:i',
         'kuota'      => 'integer',
+        'harga'      => 'decimal:2',
     ];
 
     // ─── Relasi ──────────────────────────────────────────────────

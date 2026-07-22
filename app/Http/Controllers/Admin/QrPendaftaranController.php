@@ -44,7 +44,7 @@ class QrPendaftaranController extends Controller
             return redirect()->route('admin.qr.index')->with('error', 'Token QR sudah terpakai.');
         }
 
-        $url = route('pendaftaran.form', $pendaftaran->token_pendaftaran);
+        $url = route('peserta.register'); // Arahkan ke halaman pendaftaran akun baru
 
         return view('admin.qr.show', [
             'title'       => 'QR Code Pendaftaran',

@@ -89,7 +89,7 @@
                             <p style="font-size: 13px; color: #5C5C5C; margin: 0 0 1rem;">Silakan lengkapi kuesioner
                                 psikotes kepribadian sebagai bagian dari pemeriksaan.</p>
                             @if ($pendaftaran->status != 'menunggu')
-                                <a href="{{ route('peserta.psikotes.form') }}" class="btn-primary"
+                                <a href="{{ route('peserta.psikotes.form', $pendaftaran->id) }}" class="btn-primary"
                                     style="display: inline-block; text-decoration: none; padding: 8px 16px; font-size: 14px;">Mulai
                                     Psikotes</a>
                             @else
@@ -100,7 +100,7 @@
                         @else
                             <p style="font-size: 13px; color: #5C5C5C; margin: 0 0 1rem;">Anda telah menyelesaikan
                                 kuesioner psikotes.</p>
-                            <a href="{{ route('peserta.psikotes.hasil') }}" class="btn-secondary"
+                            <a href="{{ route('peserta.psikotes.hasil', $pendaftaran->id) }}" class="btn-secondary"
                                 style="display: inline-block; text-decoration: none; padding: 8px 16px; font-size: 14px;">Lihat
                                 Hasil Psikotes</a>
                         @endif

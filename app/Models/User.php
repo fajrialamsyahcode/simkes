@@ -23,6 +23,9 @@ class User extends Authenticatable
         'jabatan',
         'no_hp',
         'no_rm',
+        'penugasan_dokter',
+        'nip',
+        'signature_image',
     ];
 
     // Role yang tersedia:
@@ -39,14 +42,12 @@ class User extends Authenticatable
     /**
      * Casting kolom.
      */
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'password'          => 'hashed',
-            'is_active'         => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'email_verified_at'  => 'datetime',
+        'password'           => 'hashed',
+        'is_active'          => 'boolean',
+        'penugasan_dokter'   => 'array',
+    ];
 
     // ─── Helper Role ───────────────────────────────────────────────
 

@@ -74,6 +74,19 @@ class SuketPdfService
         $urlVerifikasi = route('surat.verifikasi', $suket->token_verifikasi);
         $qrCode = base64_encode(QrCode::format('svg')->size(100)->generate($urlVerifikasi));
 
+        // Cari nama dokter
+        $namaDokter = null;
+        if ($pendaftaran->jenis_layanan === 'sehat_rohani') {
+            $namaDokter = $suket->nama_dokter;
+        } else {
+            $namaDokter = $pendaftaran->jadwal->nama_dokter ?? null;
+        }
+
+        $doctor = null;
+        if ($namaDokter) {
+            $doctor = \App\Models\User::where('name', $namaDokter)->first();
+        }
+
         $data = [
             'pendaftaran' => $pendaftaran,
             'suket' => $suket,
@@ -81,6 +94,9 @@ class SuketPdfService
             'qrCodeMime' => 'image/svg+xml',
             'urlVerifikasi' => $urlVerifikasi,
             'tanggal_cetak' => now()->format('d F Y'),
+            'namaDokter' => $namaDokter,
+            'doctorSignature' => $doctor ? $doctor->signature_image : null,
+            'nipDokter' => $doctor ? $doctor->nip : null,
         ];
 
         // Tambahan khusus untuk rohani

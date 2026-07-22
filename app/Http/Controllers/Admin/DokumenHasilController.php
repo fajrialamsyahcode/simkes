@@ -108,6 +108,14 @@ class DokumenHasilController extends Controller
             return back()->with('error', 'Dokumen hasil hanya bisa digenerate setelah data pemeriksaan sudah diisi.');
         }
 
+        $request->validate([
+            'nomor_surat' => 'required|string|max:100',
+        ]);
+
+        $pendaftaran->update([
+            'nomor_surat' => $request->nomor_surat,
+        ]);
+
         [$success, $message, $path] = $pdfService->generatePdf($pendaftaran);
 
         if ($success) {

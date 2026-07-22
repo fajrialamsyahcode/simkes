@@ -9,6 +9,7 @@ class SuketRohani extends Model
 {
     protected $fillable = [
         'pendaftaran_id',
+        'nama_dokter',
         'no_rm',
         'psikopatologi',
         'kepribadian',

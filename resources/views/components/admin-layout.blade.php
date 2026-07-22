@@ -20,6 +20,51 @@
             overflow-x: hidden;
             display: flex;
             flex-direction: column;
+            background-color: #F8FAFC;
+        }
+
+        /* Simple Pagination Styles (Bootstrap 5 fallback) */
+        .pagination {
+            display: flex;
+            flex-wrap: wrap;
+            padding-left: 0;
+            list-style: none;
+            margin-top: 1.5rem;
+            gap: 4px;
+        }
+
+        .page-item .page-link,
+        .page-item span.page-link {
+            position: relative;
+            display: block;
+            padding: 0.5rem 0.85rem;
+            font-size: 14px;
+            text-decoration: none;
+            background-color: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            color: var(--color-primary);
+            font-weight: 500;
+        }
+
+        .page-item.active .page-link,
+        .page-item.active span.page-link {
+            z-index: 3;
+            color: #fff;
+            background-color: var(--color-primary);
+            border-color: var(--color-primary);
+        }
+
+        .page-item.disabled .page-link,
+        .page-item.disabled span.page-link {
+            color: #94a3b8;
+            pointer-events: none;
+            background-color: #f8fafc;
+            border-color: #e2e8f0;
+        }
+
+        .page-item .page-link:hover {
+            background-color: var(--color-primary-light);
         }
 
         .admin-topbar {
@@ -87,21 +132,24 @@
                     Dashboard
                 </a>
 
-                {{-- Pendaftaran Kiosk --}}
-                <div class="menu-section">Sesi Kiosk</div>
-                <a href="{{ route('admin.qr.index') }}"
-                    class="menu-item {{ request()->routeIs('admin.qr.*') ? 'active' : '' }}">
+                {{-- Manajemen Jadwal --}}
+                <div class="menu-section">Manajemen Ruangan</div>
+                <a href="{{ route('admin.jadwal.index') }}"
+                    class="menu-item {{ request()->routeIs('admin.jadwal.*') ? 'active' : '' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                         stroke-linejoin="round">
                         <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                        <rect x="4" y="4" width="6" height="6" rx="1" />
-                        <rect x="14" y="4" width="6" height="6" rx="1" />
-                        <rect x="4" y="14" width="6" height="6" rx="1" />
-                        <path d="M14 14h6v6h-6z" />
+                        <path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z" />
+                        <path d="M16 3v4" />
+                        <path d="M8 3v4" />
+                        <path d="M4 11h16" />
+                        <path d="M11 15h1" />
+                        <path d="M12 15v3" />
                     </svg>
-                    Buat QR Pendaftaran
+                    Manajemen Jadwal
                 </a>
+
 
                 {{-- Pendaftaran --}}
                 <div class="menu-section">Layanan</div>
@@ -115,7 +163,7 @@
                         <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
                         <path d="M9 15l2 2l4 -4" />
                     </svg>
-                    Semua Pendaftaran
+                    Semua Pendaftarang
                 </a>
                 <a href="{{ route('admin.narkoba.index') }}"
                     class="menu-item {{ request()->routeIs('admin.narkoba.*') ? 'active' : '' }}">
@@ -174,6 +222,22 @@
                     Hasil Psikotest
                 </a>
 
+                {{-- Manajemen Sistem --}}
+                <div class="menu-section">Manajemen Sistem</div>
+                @if (auth()->user()->isAdmin())
+                    <a href="{{ route('admin.psikotes-soal.index') }}"
+                        class="menu-item {{ request()->routeIs('admin.psikotes-soal.*') ? 'active' : '' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                            <path d="M9 11l-4 4l4 4m-4 -4h11a4 4 0 0 0 0 -8h-1" />
+                            <circle cx="12" cy="12" r="9" />
+                        </svg>
+                        Manajemen Soal Psikotes
+                    </a>
+                @endif
+
                 {{-- Laporan --}}
                 <div class="menu-section">Laporan</div>
                 <a href="{{ route('admin.laporan.index') }}"
@@ -204,6 +268,19 @@
                             <path d="M16 11h6m-3 -3v6" />
                         </svg>
                         Manajemen Pengguna
+                    </a>
+                    <a href="{{ route('admin.pembayaran-info.index') }}"
+                        class="menu-item {{ request()->routeIs('admin.pembayaran-info.*') ? 'active' : '' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                            <path d="M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" />
+                            <path d="M3 10h18" />
+                            <path d="M7 15h.01" />
+                            <path d="M11 15h2" />
+                        </svg>
+                        Pengaturan Pembayaran
                     </a>
                 @endif
             </nav>

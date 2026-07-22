@@ -46,9 +46,41 @@
     @endif
 
     {{-- Tombol Generate PDF Otomatis --}}
+    @php
+        $romans = [
+            1 => 'I',
+            2 => 'II',
+            3 => 'III',
+            4 => 'IV',
+            5 => 'V',
+            6 => 'VI',
+            7 => 'VII',
+            8 => 'VIII',
+            9 => 'IX',
+            10 => 'X',
+            11 => 'XI',
+            12 => 'XII',
+        ];
+        $bulan = $romans[date('n')];
+        $tahun = date('Y');
+        $idPad = str_pad($pendaftaran->id, 3, '0', STR_PAD_LEFT);
+        $autoNomor = "{$idPad}/RSUD-AM/SK/{$bulan}/{$tahun}";
+        $currentNomor = old('nomor_surat', $pendaftaran->nomor_surat ?: $autoNomor);
+    @endphp
+
     <form action="{{ route('admin.dokumen.generate-pdf', $pendaftaran->id) }}" method="POST"
         style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #E5E7EB;">
         @csrf
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+            <label class="form-label" style="font-size: 13px; font-weight: 600; color: #374151;">Nomor Surat <span
+                    style="color:red">*</span></label>
+            <input type="text" name="nomor_surat" value="{{ $currentNomor }}" class="form-control" required
+                style="max-width: 400px; font-family: monospace;">
+            <p style="font-size: 11px; color: #6B7280; margin-top: 4px;">Sistem meng-generate nomor ini otomatis, namun
+                Anda bisa mengubahnya jika diperlukan sebelum membuat PDF.</p>
+        </div>
+
         <div style="display: flex; flex-direction: column; gap: 8px;">
             <label class="form-label">Buat PDF Otomatis</label>
             <p style="font-size: 13px; color: #5C5C5C; margin: 0 0 10px;">

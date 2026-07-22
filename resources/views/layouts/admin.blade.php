@@ -159,6 +159,21 @@
                 </a>
 
                 {{-- Laporan --}}
+                <!-- FITUR BARU: Manajemen Soal Psikotes -->
+                <div class="menu-section">Manajemen Sistem</div>
+                @if (auth()->user()->isAdmin())
+                    <a href="{{ route('admin.psikotes-soal.index') }}"
+                        class="menu-item {{ request()->routeIs('admin.psikotes-soal.*') ? 'active' : '' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                            <path d="M9 11l-4 4l4 4m-4 -4h11a4 4 0 0 0 0 -8h-1" />
+                            <circle cx="12" cy="12" r="9" />
+                        </svg>
+                        Manajemen Soal Psikotes
+                    </a>
+                @endif
                 <div class="menu-section">Laporan</div>
                 <a href="{{ route('admin.laporan.index') }}"
                     class="menu-item {{ request()->routeIs('admin.laporan.*') ? 'active' : '' }}">

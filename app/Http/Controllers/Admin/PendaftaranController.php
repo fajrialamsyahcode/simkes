@@ -54,4 +54,27 @@ class PendaftaranController extends Controller
 
         return back()->with('success', 'Pembayaran berhasil diverifikasi. Pasien dilanjutkan ke pemeriksaan.');
     }
+
+    public function tandaiTidakHadir(Pendaftaran $pendaftaran)
+    {
+        if ($pendaftaran->status_kehadiran === 'tidak_hadir') {
+            return back()->with('error', 'Peserta sudah ditandai tidak hadir.');
+        }
+
+        $pendaftaran->update([
+            'status_kehadiran' => 'tidak_hadir',
+            'status'           => 'selesai',
+        ]);
+
+        return back()->with('success', 'Peserta ditandai tidak hadir. Slot antrean hangus.');
+    }
+
+    public function tandaiHadir(Pendaftaran $pendaftaran)
+    {
+        $pendaftaran->update([
+            'status_kehadiran' => 'hadir',
+        ]);
+
+        return back()->with('success', 'Peserta ditandai hadir.');
+    }
 }

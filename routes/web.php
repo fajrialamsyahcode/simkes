@@ -79,9 +79,9 @@ Route::middleware(['auth', 'peserta'])->prefix('peserta')->name('peserta.')->gro
     Route::get('/pendaftaran/pembayaran/{pendaftaran}', [\App\Http\Controllers\Peserta\PendaftaranController::class, 'pembayaran'])->name('daftar.pembayaran');
 
     // Rute Psikotes
-    Route::get('/psikotes', [\App\Http\Controllers\Peserta\PsikotesController::class, 'index'])->name('psikotes.form');
-    Route::post('/psikotes', [\App\Http\Controllers\Peserta\PsikotesController::class, 'store'])->name('psikotes.store');
-    Route::get('/psikotes/hasil', [\App\Http\Controllers\Peserta\PsikotesController::class, 'hasil'])->name('psikotes.hasil');
+    Route::get('/psikotes/{pendaftaran}', [\App\Http\Controllers\Peserta\PsikotesController::class, 'index'])->name('psikotes.form');
+    Route::post('/psikotes/{pendaftaran}', [\App\Http\Controllers\Peserta\PsikotesController::class, 'store'])->name('psikotes.store');
+    Route::get('/psikotes/{pendaftaran}/hasil', [\App\Http\Controllers\Peserta\PsikotesController::class, 'hasil'])->name('psikotes.hasil');
 });
 
 // ─── Routing Admin & Petugas ───────────────────────────────────────
@@ -124,10 +124,19 @@ Route::middleware(['auth', 'petugas'])->prefix('admin')->name('admin.')->group(f
     Route::get('/psikotest', [App\Http\Controllers\Admin\HasilPsikotesController::class, 'index'])->name('psikotest.index');
     Route::get('/psikotest/{id}', [App\Http\Controllers\Admin\HasilPsikotesController::class, 'show'])->name('psikotest.show');
 
+    Route::resource('psikotes-soal', \App\Http\Controllers\Admin\BigFiveQuestionController::class)->except(['create', 'show', 'edit'])->middleware('admin');
     Route::resource('users', UserController::class)->middleware('admin');
 
     // Laporan & Pengaturan
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
     Route::get('/laporan/export', [LaporanController::class, 'exportCsv'])->name('laporan.export');
     Route::get('/laporan/{pendaftaran}', [LaporanController::class, 'show'])->name('laporan.show');
+
+    // Pengaturan Pembayaran (QRIS & Transfer)
+    Route::get('/pembayaran-info', [\App\Http\Controllers\Admin\PembayaranInfoController::class, 'index'])->name('pembayaran-info.index');
+    Route::post('/pembayaran-info', [\App\Http\Controllers\Admin\PembayaranInfoController::class, 'store'])->name('pembayaran-info.store');
+
+    // Kehadiran Peserta
+    Route::post('/pendaftaran/{pendaftaran}/tidak-hadir', [\App\Http\Controllers\Admin\PendaftaranController::class, 'tandaiTidakHadir'])->name('pendaftaran.tidak-hadir');
+    Route::post('/pendaftaran/{pendaftaran}/hadir', [\App\Http\Controllers\Admin\PendaftaranController::class, 'tandaiHadir'])->name('pendaftaran.hadir');
 });

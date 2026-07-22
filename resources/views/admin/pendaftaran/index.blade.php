@@ -52,6 +52,8 @@
                         <th style="padding: 12px 16px; color: #5C5C5C; font-weight: 600;">Status</th>
                         <th style="padding: 12px 16px; color: #5C5C5C; font-weight: 600; text-align: center;">Aksi Kasir
                         </th>
+                        <th style="padding: 12px 16px; color: #5C5C5C; font-weight: 600; text-align: center;">Kehadiran
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
@@ -134,6 +136,39 @@
                                     </form>
                                 @else
                                     <span style="color: #2EA84F; font-size: 12px; font-weight: 600;">✅ Lunas</span>
+                                @endif
+                            </td>
+                            {{-- Kehadiran --}}
+                            <td style="padding: 12px 16px; text-align: center;">
+                                @if ($pendaftaran->status_kehadiran === 'tidak_hadir')
+                                    <span
+                                        style="background: #FEE2E2; color: #B91C1C; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">❌
+                                        Tidak Hadir</span>
+                                @elseif ($pendaftaran->status_kehadiran === 'hadir')
+                                    <span
+                                        style="background: #D1FAE5; color: #047857; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">✅
+                                        Hadir</span>
+                                @elseif ($pendaftaran->status_bayar)
+                                    <div
+                                        style="display: flex; gap: 4px; justify-content: center; flex-direction: column;">
+                                        <form action="{{ route('admin.pendaftaran.hadir', $pendaftaran->id) }}"
+                                            method="POST">
+                                            @csrf
+                                            <button type="submit"
+                                                style="background: #D1FAE5; color: #047857; border: none; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer; width: 100%;">✅
+                                                Hadir</button>
+                                        </form>
+                                        <form action="{{ route('admin.pendaftaran.tidak-hadir', $pendaftaran->id) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Tandai peserta ini tidak hadir? Slot antrean akan hangus.');">
+                                            @csrf
+                                            <button type="submit"
+                                                style="background: #FEE2E2; color: #B91C1C; border: none; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer; width: 100%;">❌
+                                                Tidak Hadir</button>
+                                        </form>
+                                    </div>
+                                @else
+                                    <span style="color: #9CA3AF; font-size: 11px;">—</span>
                                 @endif
                             </td>
                         </tr>

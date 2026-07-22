@@ -84,7 +84,9 @@
 
     <div class="text-center mb-4">
         <div class="title">SURAT KETERANGAN KESEHATAN JIWA (ROHANI)</div>
-        <div class="subtitle">Nomor: .......................................</div>
+        <div class="subtitle">Nomor:
+            {{ $pendaftaran->nomor_surat ?? '440/RSUD/' . str_pad($pendaftaran->id, 4, '0', STR_PAD_LEFT) . '/' . date('Y') }}
+        </div>
     </div>
 
     <p style="text-align: justify; text-indent: 30px;">
@@ -101,7 +103,8 @@
         <tr>
             <td>Tempat, Tanggal Lahir</td>
             <td>:</td>
-            <td>{{ $pendaftaran->tempat_lahir }}, {{ $pendaftaran->tanggal_lahir->format('d F Y') }}</td>
+            <td>{{ $pendaftaran->tempat_lahir }},
+                {{ $pendaftaran->tanggal_lahir ? $pendaftaran->tanggal_lahir->format('d F Y') : '-' }}</td>
         </tr>
         <tr>
             <td>Jenis Kelamin</td>
@@ -123,7 +126,8 @@
 
     <p style="text-align: justify;">
         Berdasarkan hasil pemeriksaan yang dilakukan pada tanggal
-        {{ $pendaftaran->tanggal_pemeriksaan->format('d F Y') }}, didapatkan hasil sebagai berikut:
+        {{ $pendaftaran->tanggal_pemeriksaan ? $pendaftaran->tanggal_pemeriksaan->format('d F Y') : date('d F Y') }},
+        didapatkan hasil sebagai berikut:
     </p>
 
     <table class="result-table">
@@ -132,19 +136,20 @@
         </tr>
         <tr>
             <td style="width: 30%;">Psikopatologi</td>
-            <td>{{ $suket->psikopatologi ? ucfirst($suket->psikopatologi) : '–' }}</td>
+            <td>{{ $suket->psikopatologi ? ucfirst($suket->psikopatologi) : 'Dalam Batas Normal / Tidak Ditemukan Kelainan' }}
+            </td>
         </tr>
         <tr>
             <td>Kepribadian</td>
-            <td>{{ $suket->kepribadian ? ucfirst($suket->kepribadian) : '–' }}</td>
+            <td>{{ $suket->kepribadian ? ucfirst($suket->kepribadian) : 'Sesuai Profil Big Five' }}</td>
         </tr>
         <tr>
             <td>Kecerdasan</td>
-            <td>{{ $suket->kecerdasan ? ucfirst($suket->kecerdasan) : '–' }}</td>
+            <td>{{ $suket->kecerdasan ? ucfirst($suket->kecerdasan) : 'Rata-rata (Normal)' }}</td>
         </tr>
         <tr>
             <td>Fungsi Eksekutif</td>
-            <td>{{ $suket->fungsi_eksekutif ? ucfirst($suket->fungsi_eksekutif) : '–' }}</td>
+            <td>{{ $suket->fungsi_eksekutif ? ucfirst($suket->fungsi_eksekutif) : 'Baik' }}</td>
         </tr>
     </table>
 

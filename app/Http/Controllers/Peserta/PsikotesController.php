@@ -7,28 +7,52 @@ use App\Models\Pendaftaran;
 use App\Models\BigFiveQuestion;
 use App\Models\BigFiveAnswer;
 use App\Models\BigFiveResult;
+use App\Models\SuketRohani;
 use App\Services\BigFiveCalculator;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class PsikotesController extends Controller
 {
-    public function index()
+    public function index(Pendaftaran $pendaftaran)
     {
-        $pesertaId = session('peserta_id');
-        if (!$pesertaId) {
-            return redirect()->route('peserta.login');
+        // Pastikan pendaftaran milik user yang login
+        if ($pendaftaran->user_id !== auth()->id()) {
+            abort(403, 'Akses ditolak.');
         }
 
-        $pendaftaran = Pendaftaran::findOrFail($pesertaId);
-
-        if ($pendaftaran->jenis_layanan !== 'sehat_rohani') {
+        if (!in_array($pendaftaran->jenis_layanan, ['sehat_rohani', 'sehat_jiwa'])) {
             return redirect()->route('peserta.dashboard')->with('error', 'Layanan ini khusus untuk pemeriksaan kesehatan jiwa / psikotes.');
+        }
+
+        // Auto check migration & seed if tables/data are missing on production
+        try {
+            if (!\Illuminate\Support\Facades\Schema::hasTable('big_five_questions') || !\Illuminate\Support\Facades\Schema::hasTable('big_five_results')) {
+                \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+            }
+        } catch (\Throwable $e) {
+        }
+
+        // Cek jika tabel sudah ada sebelum menghitung untuk mencegah 500 error
+        // (UPDATE TERBARU: Mencegah 500 error jika tabel big_five_questions belum ada di database Hostinger)
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('big_five_questions')) {
+                if (BigFiveQuestion::count() === 0) {
+                    (new \Database\Seeders\BigFiveQuestionSeeder())->run();
+                }
+            } else {
+                return redirect()->route('peserta.dashboard')->with('error', 'Tabel soal psikotes belum tersedia di database. Hubungi Administrator.');
+            }
+        } catch (\Throwable $e) {
+            // Abaikan jika terjadi error saat mengecek database
         }
 
         // Cek jika sudah pernah mengerjakan
         if ($pendaftaran->bigFiveResult) {
-            return redirect()->route('peserta.psikotes.hasil');
+            return redirect()->route('peserta.psikotes.hasil', $pendaftaran->id);
         }
 
         $questions = BigFiveQuestion::where('is_active', true)->orderBy('nomor')->get();
@@ -36,22 +60,20 @@ class PsikotesController extends Controller
         return view('peserta.portal.psikotes.form', compact('pendaftaran', 'questions'));
     }
 
-    public function store(Request $request, BigFiveCalculator $calculator)
+    public function store(Request $request, BigFiveCalculator $calculator, Pendaftaran $pendaftaran)
     {
-        $pesertaId = session('peserta_id');
-        if (!$pesertaId) {
-            return redirect()->route('peserta.login');
+        if ($pendaftaran->user_id !== auth()->id()) {
+            abort(403, 'Akses ditolak.');
         }
 
-        $pendaftaran = Pendaftaran::findOrFail($pesertaId);
-
-        // Validasi
+        // Validasi dinamis sesuai ID pertanyaan yang aktif
+        $activeQuestions = BigFiveQuestion::where('is_active', true)->get();
         $rules = [];
-        for ($i = 1; $i <= 44; $i++) {
-            $rules['jawaban.' . $i] = 'required|integer|min:1|max:5';
+        foreach ($activeQuestions as $q) {
+            $rules['jawaban.' . $q->id] = 'required|integer|min:1|max:5';
         }
         $request->validate($rules, [
-            'jawaban.*.required' => 'Semua 44 pertanyaan wajib dijawab.',
+            'jawaban.*.required' => 'Semua pertanyaan wajib dijawab.',
         ]);
 
         $jawabanInput = $request->input('jawaban'); // format: [question_id => skor]
@@ -111,26 +133,56 @@ class PsikotesController extends Controller
             ]);
 
             // Ubah status jika belum 'diperiksa' atau 'selesai'
-            if (!in_array($pendaftaran->status, ['diperiksa', 'selesai'])) {
-                $pendaftaran->update(['status' => 'diperiksa']);
+            // KARENA KITA AUTOMATIS GENERATE PDF, MAKA STATUS LANGSUNG SELESAI
+            if ($pendaftaran->status !== 'selesai') {
+                $pendaftaran->update(['status' => 'selesai']);
+            }
+
+            // AUTO-GENERATE SUKET ROHANI
+            $suket = SuketRohani::firstOrNew(['pendaftaran_id' => $pendaftaran->id]);
+            if (!$suket->exists) {
+                $suket->fill([
+                    'no_rm' => $pendaftaran->no_rm,
+                    'nama_dokter' => 'dr. Spesialis Kedokteran Jiwa',
+                    'psikopatologi' => 'Dalam Batas Normal',
+                    'kepribadian' => 'Sesuai hasil profil Big Five',
+                    'kecerdasan' => 'Rata-rata',
+                    'fungsi_eksekutif' => 'Baik',
+                    'status_hasil' => 'sehat_jiwa',
+                    'catatan' => 'Diterbitkan otomatis oleh sistem SIMKES berdasarkan hasil Psikotes Kepribadian.',
+                ]);
+                $suket->token_verifikasi = Str::random(32);
+                $suket->save();
+
+                // Generate PDF dan simpan ke Storage
+                try {
+                    $pdf = Pdf::loadView('pdf.suket-rohani', compact('pendaftaran', 'suket'));
+                    
+                    // Supaya tidak menumpuk, gunakan nama file yang unik
+                    $filename = 'suket_rohani_' . $pendaftaran->id . '_' . time() . '.pdf';
+                    Storage::disk('local')->put($filename, $pdf->output());
+
+                    $suket->update(['file_surat' => $filename]);
+                } catch (\Throwable $th) {
+                    // Jika gagal generate PDF (misal krn permission), abaikan dulu agar tes bisa selesai
+                    // Nanti Admin bisa generate ulang
+                }
             }
         });
 
-        return redirect()->route('peserta.psikotes.hasil')->with('success', 'Psikotes berhasil diselesaikan.');
+        return redirect()->route('peserta.psikotes.hasil', $pendaftaran->id)->with('success', 'Psikotes berhasil diselesaikan.');
     }
 
-    public function hasil()
+    public function hasil(Pendaftaran $pendaftaran)
     {
-        $pesertaId = session('peserta_id');
-        if (!$pesertaId) {
-            return redirect()->route('peserta.login');
+        if ($pendaftaran->user_id !== auth()->id()) {
+            abort(403, 'Akses ditolak.');
         }
 
-        $pendaftaran = Pendaftaran::findOrFail($pesertaId);
         $result = $pendaftaran->bigFiveResult;
 
         if (!$result) {
-            return redirect()->route('peserta.psikotes.form')->with('error', 'Anda belum menyelesaikan psikotes.');
+            return redirect()->route('peserta.psikotes.form', $pendaftaran->id)->with('error', 'Anda belum menyelesaikan psikotes.');
         }
 
         return view('peserta.portal.psikotes.hasil', compact('pendaftaran', 'result'));

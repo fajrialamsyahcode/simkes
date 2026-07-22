@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class UserController extends Controller
@@ -56,18 +57,27 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name'      => 'required|string|max:255',
-            'email'     => 'required|string|email|max:255|unique:users',
-            'password'  => 'required|string|min:8',
-            'role'      => ['required', Rule::in(['admin', 'petugas'])],
-            'jabatan'   => 'nullable|string|max:100',
-            'is_active' => 'boolean',
+            'name'              => 'required|string|max:255',
+            'email'             => 'required|string|email|max:255|unique:users',
+            'password'          => 'required|string|min:8',
+            'role'              => ['required', Rule::in(['admin', 'petugas'])],
+            'jabatan'           => 'nullable|string|max:100',
+            'is_active'         => 'boolean',
+            'penugasan_dokter'  => 'nullable|array',
+            'penugasan_dokter.*' => Rule::in(['sehat_jasmani', 'sehat_jiwa', 'bebas_napza']),
+            'nip'               => 'nullable|string|max:50',
+            'signature_image'   => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
-        $validated['is_active'] = $request->has('is_active');
 
-        User::create($validated);
+        if ($request->hasFile('signature_image')) {
+            $validated['signature_image'] = $request->file('signature_image')->store('ttd', 'public');
+        }
+
+        $user = new User($validated);
+        $user->penugasan_dokter = $request->input('penugasan_dokter', []);
+        $user->save();
 
         return redirect()->route('admin.users.index')
             ->with('success', 'Pengguna baru berhasil ditambahkan.');
@@ -108,12 +118,16 @@ class UserController extends Controller
         }
 
         $validated = $request->validate([
-            'name'      => 'required|string|max:255',
-            'email'     => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
-            'password'  => 'nullable|string|min:8',
-            'role'      => ['required', Rule::in(['admin', 'petugas'])],
-            'jabatan'   => 'nullable|string|max:100',
-            'is_active' => 'boolean',
+            'name'              => 'required|string|max:255',
+            'email'             => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'password'          => 'nullable|string|min:8',
+            'role'              => ['required', Rule::in(['admin', 'petugas'])],
+            'jabatan'           => 'nullable|string|max:100',
+            'is_active'         => 'boolean',
+            'penugasan_dokter'  => 'nullable|array',
+            'penugasan_dokter.*' => Rule::in(['sehat_jasmani', 'sehat_jiwa', 'bebas_napza']),
+            'nip'               => 'nullable|string|max:50',
+            'signature_image'   => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
         // Cek jika password diisi
@@ -124,6 +138,7 @@ class UserController extends Controller
         }
 
         $validated['is_active'] = $request->has('is_active');
+        $validated['penugasan_dokter'] = $request->input('penugasan_dokter', []);
 
         // Proteksi: Admin tidak boleh menonaktifkan dirinya sendiri
         if (auth()->id() === $user->id && !$validated['is_active']) {
@@ -143,7 +158,17 @@ class UserController extends Controller
             }
         }
 
+        if ($request->hasFile('signature_image')) {
+            // Hapus file lama jika ada
+            if ($user->signature_image && Storage::disk('public')->exists($user->signature_image)) {
+                Storage::disk('public')->delete($user->signature_image);
+            }
+            $validated['signature_image'] = $request->file('signature_image')->store('ttd', 'public');
+        }
+
         $user->update($validated);
+        $user->penugasan_dokter = $request->input('penugasan_dokter', []);
+        $user->save();
 
         return redirect()->route('admin.users.index')
             ->with('success', 'Data pengguna berhasil diperbarui.');

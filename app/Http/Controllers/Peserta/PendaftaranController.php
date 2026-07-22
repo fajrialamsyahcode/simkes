@@ -60,12 +60,12 @@ class PendaftaranController extends Controller
         $sessionData = array_merge($sessionData, $validated);
         session(['daftar_baru' => $sessionData]);
 
-        // Lanjut pilih jadwal jika layanan fisik
-        if (in_array($sessionData['layanan'], ['sehat_jasmani', 'bebas_napza'])) {
+        // Lanjut pilih jadwal untuk semua layanan fisik & jiwa
+        if (in_array($sessionData['layanan'], ['sehat_jasmani', 'sehat_rohani', 'sehat_jiwa', 'bebas_napza'])) {
             return redirect()->route('peserta.daftar.jadwal');
         }
 
-        // Tes Jiwa tidak butuh jadwal, langsung simpan
+        // Fallback jika tidak ada jenis layanan yang cocok
         return $this->simpanPendaftaran(null);
     }
 
@@ -76,15 +76,28 @@ class PendaftaranController extends Controller
             return redirect()->route('peserta.daftar.layanan');
         }
 
-        // Ambil jadwal yang tersedia untuk layanan ini, dari besok ke depan (1 bulan)
-        $jadwals = Jadwal::where('jenis_layanan', $layanan)
+        // Ambil jadwal yang tersedia untuk layanan ini, dari hari ini s/d 30 hari ke depan
+        $jadwals = Jadwal::withCount('pendaftarans as terisi')
+            ->where(function ($q) use ($layanan) {
+                if ($layanan === 'sehat_rohani' || $layanan === 'sehat_jiwa') {
+                    $q->whereIn('jenis_layanan', ['sehat_rohani', 'sehat_jiwa']);
+                } else {
+                    $q->where('jenis_layanan', $layanan);
+                }
+            })
             ->where('status', 'tersedia')
             ->where('tanggal', '>=', now()->toDateString())
             ->where('tanggal', '<=', now()->addDays(30)->toDateString())
             ->orderBy('tanggal', 'asc')
             ->orderBy('jam_mulai', 'asc')
             ->get()
-            ->filter(fn($j) => $j->isTersedia());
+            ->filter(function ($j) {
+                // Jangan tampilkan jika hari ini dan jam sudah lewat
+                if ($j->tanggal->isToday() && now()->format('H:i:s') >= $j->jam_mulai->format('H:i:s')) {
+                    return false;
+                }
+                return $j->status === 'tersedia' && ($j->kuota - $j->terisi) > 0;
+            });
 
         return view('peserta.daftar.jadwal', compact('jadwals', 'layanan'));
     }
@@ -114,7 +127,7 @@ class PendaftaranController extends Controller
         $pendaftaran = Pendaftaran::create([
             'user_id' => auth()->id(),
             'jadwal_id' => $jadwal?->id,
-            'kode_antrean' => Pendaftaran::generateKodeAntrean(),
+            'kode_antrean' => Pendaftaran::generateKodeAntrean($data['layanan']),
             'token_pendaftaran' => null,
             'no_rm' => Pendaftaran::generateNoRm(),
             'jenis_layanan' => $data['layanan'],
@@ -133,6 +146,7 @@ class PendaftaranController extends Controller
             'tanggal_pemeriksaan' => $jadwal ? $jadwal->tanggal : now()->toDateString(),
             'status' => 'menunggu',
             'status_bayar' => false,
+            'batas_bayar_at' => now()->addMinutes(30),
         ]);
 
         // Generate data suket sesuai layanan
@@ -163,6 +177,8 @@ class PendaftaranController extends Controller
             abort(403);
         }
 
-        return view('peserta.daftar.pembayaran', compact('pendaftaran'));
+        $infoBayar = \App\Models\PengaturanPembayaran::aktif();
+
+        return view('peserta.daftar.pembayaran', compact('pendaftaran', 'infoBayar'));
     }
 }

@@ -31,12 +31,16 @@ class Pendaftaran extends Model
         'status',
         'status_bayar',
         'bukti_bayar',
+        'batas_bayar_at',
+        'status_kehadiran',
+        'nomor_surat',
     ];
 
     protected $casts = [
         'tanggal_lahir'       => 'date',
         'tanggal_pemeriksaan' => 'date',
         'status_bayar'        => 'boolean',
+        'batas_bayar_at'      => 'datetime',
     ];
 
     // ─── Relasi ─────────────────────────────────────────────────────
@@ -102,6 +106,36 @@ class Pendaftaran extends Model
     public function getJenisKelaminLabelAttribute(): string
     {
         return $this->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan';
+    }
+
+    /**
+     * Cek apakah batas waktu pembayaran sudah lewat dan peserta belum bayar.
+     */
+    public function isExpired(): bool
+    {
+        if ($this->status_bayar) {
+            return false; // Sudah bayar, tidak expired
+        }
+
+        if (!$this->batas_bayar_at) {
+            return false; // Tidak ada batas waktu
+        }
+
+        return now()->isAfter($this->batas_bayar_at);
+    }
+
+    /**
+     * Sisa waktu pembayaran dalam detik. Null jika tidak ada batas.
+     */
+    public function getSisaWaktuBayarAttribute(): ?int
+    {
+        if (!$this->batas_bayar_at || $this->status_bayar) {
+            return null;
+        }
+
+        $sisa = now()->diffInSeconds($this->batas_bayar_at, false);
+
+        return max(0, $sisa);
     }
 
     public function hasilSuket(): ?\Illuminate\Database\Eloquent\Model
