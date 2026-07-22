@@ -40,7 +40,10 @@ class SuketPdfService
             return [false, 'Jenis layanan tidak valid untuk generate PDF.', ''];
         }
 
-        // Clear blade cache agar selalu pakai template terbaru
+        // Clear OPcache & Blade cache agar Hostinger PHP-FPM selalu membaca file PHP & Blade terbaru
+        if (function_exists('opcache_reset')) {
+            @opcache_reset();
+        }
         \Illuminate\Support\Facades\Artisan::call('view:clear');
 
         // Render PDF
