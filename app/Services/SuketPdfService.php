@@ -85,6 +85,24 @@ class SuketPdfService
             $doctor = \App\Models\User::where('name', $namaDokter)->first();
         }
 
+        // Fallback pintar: Jika nama dokter di jadwal adalah string lama (misal "Dokkter 1") 
+        // yang sudah diubah di Manajemen Pengguna, cari dokter aktif yang ditugaskan di layanan ini.
+        if (!$doctor) {
+            $doctor = \App\Models\User::where('is_active', true)
+                ->where(function ($query) use ($pendaftaran) {
+                    $query->whereJsonContains('penugasan_dokter', $pendaftaran->jenis_layanan)
+                        ->orWhere('role', 'petugas');
+                })
+                ->whereNotNull('signature_image')
+                ->first() ?? \App\Models\User::where('is_active', true)
+                ->whereJsonContains('penugasan_dokter', $pendaftaran->jenis_layanan)
+                ->first();
+
+            if ($doctor) {
+                $namaDokter = $doctor->name;
+            }
+        }
+
         // Pastikan locale Carbon adalah bahasa Indonesia
         \Carbon\Carbon::setLocale('id');
 

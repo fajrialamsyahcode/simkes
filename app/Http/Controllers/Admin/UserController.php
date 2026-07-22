@@ -158,6 +158,8 @@ class UserController extends Controller
             }
         }
 
+        $oldName = $user->name;
+
         if ($request->hasFile('signature_image')) {
             // Hapus file lama jika ada
             if ($user->signature_image && Storage::disk('public')->exists($user->signature_image)) {
@@ -167,6 +169,12 @@ class UserController extends Controller
         }
 
         $user->update($validated);
+
+        // Jika nama dokter diubah di Manajemen Pengguna, update semua data Jadwal yang memakai nama lama
+        if ($oldName !== $user->name) {
+            \App\Models\Jadwal::where('nama_dokter', $oldName)->update(['nama_dokter' => $user->name]);
+        }
+
         $user->penugasan_dokter = $request->input('penugasan_dokter', []);
         $user->save();
 
