@@ -82,13 +82,16 @@ class SuketPdfService
             $doctor = \App\Models\User::where('name', $namaDokter)->first();
         }
 
+        // Pastikan locale Carbon adalah bahasa Indonesia
+        \Carbon\Carbon::setLocale('id');
+
         $data = [
             'pendaftaran' => $pendaftaran,
             'suket' => $suket,
             'qrCode' => $qrCode,
             'qrCodeMime' => 'image/svg+xml',
             'urlVerifikasi' => $urlVerifikasi,
-            'tanggal_cetak' => now()->format('d F Y'),
+            'tanggal_cetak' => \Carbon\Carbon::now()->translatedFormat('d F Y'),
             'namaDokter' => $namaDokter,
             'doctorSignature' => $doctor ? $doctor->signature_image : null,
             'nipDokter' => $doctor ? $doctor->nip : null,
