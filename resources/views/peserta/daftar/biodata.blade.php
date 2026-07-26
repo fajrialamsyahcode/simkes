@@ -315,26 +315,15 @@
                     </div>
                 </div>
 
-                {{-- Alamat Detail --}}
+                {{-- Alamat Detail (Gabungan) --}}
                 <div class="form-group">
-                    <label class="form-label" for="nama_jalan">Nama Jalan / Perumahan <span
-                            style="color:#E8303A;">*</span></label>
-                    <input type="text" id="nama_jalan" name="nama_jalan"
-                        class="form-control {{ $errors->has('nama_jalan') ? 'is-invalid' : '' }}"
-                        value="{{ old('nama_jalan', $lastPendaftaran->nama_jalan ?? '') }}"
-                        placeholder="Contoh: Jl. Bau Massepe, Perumahan Bukit Indah" required>
-                    @error('nama_jalan')
-                        <p class="form-error">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="alamat">Nomor Rumah / Unit <span
+                    <label class="form-label" for="alamat">Detail Alamat <span
                             style="color:#E8303A;">*</span></label>
                     <input type="text" id="alamat" name="alamat"
                         class="form-control {{ $errors->has('alamat') ? 'is-invalid' : '' }}"
                         value="{{ old('alamat', $lastPendaftaran->alamat ?? '') }}"
-                        placeholder="Contoh: No. 12, Blok A3, RT 02/RW 04" required>
+                        placeholder="Contoh: Jl. Bau Massepe No. 12, Blok A3, RT 02/RW 04" required>
+                    <input type="hidden" name="nama_jalan" value="-">
                     @error('alamat')
                         <p class="form-error">{{ $message }}</p>
                     @enderror
